@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GB</title>
+  <title>閃靈快手</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
@@ -248,7 +248,6 @@
     .banner.good { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.55); }
     .banner.bad { color: #fecaca; border-color: rgba(248, 113, 113, 0.55); }
 
-    /* Expanded 3D Wood Stage */
     .wood-stage-wrap {
       width: 100%;
       position: relative;
@@ -308,7 +307,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">GB</div>
+      <div class="brand">閃靈快手</div>
       <div class="actions">
         <button id="soundBtn" class="btn-icon" aria-label="sound">🔊</button>
         <button id="homeBtn" class="btn-icon hidden" aria-label="home">⌂</button>
@@ -317,7 +316,7 @@
 
     <section id="lobby" class="panel">
       <div class="hero">
-        <h1>GB</h1>
+        <h1>閃靈快手</h1>
       </div>
 
       <div class="mode-grid">
@@ -329,9 +328,9 @@
         <div class="mode-card">
           <h3>VS 機器人</h3>
           <select id="botLevel">
-            <option value="easy">簡單</option>
-            <option value="normal" selected>普通</option>
-            <option value="hard">困難</option>
+            <option value="easy">簡單（反應 2.4 ~ 3.6 秒）</option>
+            <option value="normal" selected>普通（反應 1.5 ~ 2.4 秒）</option>
+            <option value="hard">困難（反應 0.95 ~ 1.55 秒）</option>
           </select>
           <button id="botBtn" class="btn-gold">開始對決</button>
         </div>
@@ -551,7 +550,6 @@
       animate();
     }
 
-    // Automatically fit all 5 3D pieces on both desktop and narrow mobile screens
     function resizeThree() {
       if (!renderer || !camera) return;
       const canvas = document.getElementById("threeCanvas");
@@ -561,7 +559,7 @@
       camera.aspect = aspect;
 
       const vFov = THREE.MathUtils.degToRad(camera.fov);
-      const halfSpanX = 6.2; // Total half-width needed to show all 5 pieces with padding
+      const halfSpanX = 6.2;
       const distForWidth = halfSpanX / (Math.tan(vFov / 2) * aspect);
       const camZ = Math.max(9.8, distForWidth);
       camera.position.set(0, 4.4, camZ);
