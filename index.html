@@ -3,21 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>閃靈快手 Geistesblitz — 3D 立體線上桌遊</title>
-  <!-- PeerJS for P2P Multiplayer (No Backend Required) -->
+  <title>閃靈快手 Geistesblitz — 擬真木質翻牌版</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
+      --wood-light: #4d3524;
+      --wood-dark: #241810;
+      --felt-light: #1e624b;
+      --felt-dark: #0c2b20;
+      --gold: #f59e0b;
+      --gold-soft: #fde68a;
       --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #38bdf8;
       --good: #22c55e;
       --bad: #ef4444;
-      --gold: #f59e0b;
-      --radius: 20px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,22 +23,21 @@
     body {
       font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(245, 158, 11, 0.22) 0%, transparent 65%),
-        radial-gradient(circle at 50% 10%, #3a2a1e 0%, #1c1510 55%, #0d0a08 100%);
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(251, 191, 36, 0.16), transparent 65%),
+        radial-gradient(circle at 50% 20%, #3a271b 0%, #1b120c 65%, #0c0805 100%);
       color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       padding: 16px;
+      display: flex;
+      justify-content: center;
     }
 
-    .container {
+    .app {
       width: 100%;
-      max-width: 980px;
+      max-width: 1020px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     header {
@@ -48,787 +45,782 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 20px;
-      background: linear-gradient(180deg, rgba(58, 43, 31, 0.94), rgba(28, 20, 14, 0.96));
-      border: 1px solid rgba(253, 230, 138, 0.22);
-      border-radius: var(--radius);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: 0.5px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(64, 45, 32, 0.95), rgba(30, 20, 14, 0.97));
+      border: 1px solid rgba(253, 230, 138, 0.24);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
     }
 
-    .brand span.sub {
-      font-size: 0.78rem;
-      color: #fde68a;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .brand { font-size: 1.2rem; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+    .brand .pill {
+      font-size: 0.75rem;
+      color: var(--gold-soft);
       background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(253, 230, 138, 0.28);
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .actions { display: flex; gap: 8px; }
 
     button {
       font-family: inherit;
-      cursor: pointer;
+      font-weight: 800;
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 0.92rem;
+      padding: 10px 15px;
+      cursor: pointer;
       transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.15s ease;
     }
     button:active { transform: translateY(3px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-primary {
+    .btn-gold {
       background: linear-gradient(180deg, #fde047, #f59e0b);
-      color: #291704;
-      box-shadow: 0 4px 0 #b45309, 0 10px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.65);
+      color: #271504;
+      box-shadow: 0 4px 0 #b45309, 0 10px 18px rgba(0, 0, 0, 0.4);
     }
-    .btn-primary:hover { filter: brightness(1.06); }
-    .btn-primary:active { box-shadow: 0 1px 0 #b45309, 0 4px 8px rgba(0,0,0,0.35); }
-
-    .btn-secondary {
+    .btn-dark {
       background: linear-gradient(180deg, #475569, #334155);
       color: #f8fafc;
-      box-shadow: 0 4px 0 #1e293b, 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+      box-shadow: 0 4px 0 #1e293b;
     }
-    .btn-secondary:active { box-shadow: 0 1px 0 #1e293b; }
-
-    .btn-good {
+    .btn-green {
       background: linear-gradient(180deg, #4ade80, #16a34a);
       color: #052e16;
-      box-shadow: 0 4px 0 #15803d, 0 8px 16px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 0 #15803d;
     }
 
-    /* Lobby Showcase */
     .panel {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.14), transparent 55%),
-        linear-gradient(180deg, rgba(46, 35, 27, 0.96), rgba(20, 15, 12, 0.98));
+      background: linear-gradient(180deg, rgba(48, 35, 26, 0.96), rgba(22, 16, 12, 0.98));
       border: 1px solid rgba(253, 230, 138, 0.2);
-      border-radius: 24px;
-      padding: 26px 22px;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .hero {
-      text-align: center;
-      padding: 10px 8px 20px;
-      border-bottom: 1px solid rgba(253, 230, 138, 0.14);
-    }
-
-    .hero-kicker {
-      display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 2px;
-      color: #fde68a;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(253, 230, 138, 0.25);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
+    .hero { text-align: center; padding-bottom: 18px; border-bottom: 1px solid rgba(253, 230, 138, 0.14); }
     .hero h1 {
-      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
       font-weight: 900;
-      letter-spacing: 1px;
-      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 55%, #f59e0b 100%);
+      background: linear-gradient(180deg, #fffbeb, #fde68a 55%, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
     }
-
-    .hero p {
-      margin-top: 8px;
-      color: #e7e5e4;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-
-    .showcase-strip {
-      margin-top: 18px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      padding: 14px;
-      border-radius: 18px;
-      background: radial-gradient(circle at 50% 35%, #1d5c46 0%, #0d2b20 100%);
-      border: 3px solid #4a3220;
-      box-shadow: inset 0 6px 18px rgba(0,0,0,0.6), 0 12px 24px rgba(0,0,0,0.45);
-    }
-
-    .showcase-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      animation: floaty 3.2s ease-in-out infinite;
-    }
-    .showcase-item:nth-child(2) { animation-delay: 0.2s; }
-    .showcase-item:nth-child(3) { animation-delay: 0.4s; }
-    .showcase-item:nth-child(4) { animation-delay: 0.6s; }
-    .showcase-item:nth-child(5) { animation-delay: 0.8s; }
-
-    @keyframes floaty {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-
-    .showcase-item svg {
-      width: 64px;
-      height: 64px;
-      filter: drop-shadow(0 8px 8px rgba(0,0,0,0.5));
-    }
-
-    .showcase-item span {
-      font-size: 0.76rem;
-      color: #ecfdf5;
-      font-weight: 700;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
-    }
+    .hero p { color: #e7e5e4; margin-top: 8px; font-size: 0.94rem; }
 
     .mode-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
+      gap: 14px;
+      margin-top: 18px;
     }
-
     .mode-card {
-      background: linear-gradient(165deg, rgba(255,255,255,0.08), rgba(0,0,0,0.34));
+      background: rgba(0, 0, 0, 0.3);
       border: 1px solid rgba(253, 230, 138, 0.16);
-      border-radius: 18px;
-      padding: 20px 18px;
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 12px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+      gap: 10px;
     }
-
-    .mode-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 4px;
-      background: var(--bar, linear-gradient(90deg, #fde047, #f59e0b));
-    }
-    .mode-card.bot { --bar: linear-gradient(90deg, #38bdf8, #2563eb); }
-    .mode-card.online { --bar: linear-gradient(90deg, #4ade80, #059669); }
-
-    .mode-tag {
-      align-self: flex-start;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
-      color: #fde68a;
-    }
-
-    .mode-card h3 { font-size: 1.15rem; color: #fffbeb; }
-    .mode-card p { font-size: 0.88rem; color: #d6d3d1; line-height: 1.55; flex: 1; }
+    .mode-card h3 { color: #fef3c7; }
+    .mode-card p { color: #d6d3d1; font-size: 0.88rem; line-height: 1.5; flex: 1; }
 
     select, input[type="text"] {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: #120e0b;
-      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #120c08;
+      color: #fff;
       font-size: 0.92rem;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
     }
-
     .row { display: flex; gap: 8px; align-items: center; }
 
-    .rules-box {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(253, 230, 138, 0.12);
-      font-size: 0.88rem;
-      line-height: 1.65;
-      color: #e7e5e4;
-    }
-
-    /* Game HUD */
+    /* HUD */
     .hud {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 10px;
     }
-
     .stat {
-      background: linear-gradient(180deg, #2b2119, #1b140f);
-      border: 1px solid rgba(255, 220, 175, 0.15);
+      background: linear-gradient(180deg, #2d2017, #1a120d);
+      border: 1px solid rgba(253, 230, 138, 0.18);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 10px;
       text-align: center;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
     }
-    .stat .label { font-size: 0.74rem; color: #d6d3d1; }
-    .stat .value { font-size: 1.4rem; font-weight: 800; margin-top: 2px; color: #fef3c7; }
+    .stat .label { font-size: 0.75rem; color: #d6d3d1; }
+    .stat .val { font-size: 1.35rem; font-weight: 900; color: var(--gold-soft); margin-top: 2px; }
 
-    /* 3D Tabletop Area */
-    .table-area {
+    /* Tabletop Scene */
+    .table-scene {
+      border-radius: 26px;
+      border: 9px solid #4e3422;
+      background: radial-gradient(circle at 50% 30%, var(--felt-light) 0%, var(--felt-dark) 78%);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75), inset 0 0 65px rgba(0, 0, 0, 0.55);
+      padding: 24px 18px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
-      padding: 28px 20px 26px;
-      background: radial-gradient(circle at 50% 25%, #1d5c46 0%, #113b2d 62%, #0a241b 100%);
-      border: 8px solid #4a3220;
-      border-radius: 26px;
-      box-shadow:
-        0 24px 55px rgba(0, 0, 0, 0.75),
-        inset 0 0 60px rgba(0, 0, 0, 0.55),
-        inset 0 2px 0 rgba(255, 230, 190, 0.18);
-      perspective: 1100px;
-      position: relative;
+      gap: 20px;
     }
 
-    .card-stage { perspective: 900px; padding: 6px; }
-
-    .card-display {
-      width: 286px;
-      height: 186px;
-      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%);
-      border-radius: 20px;
-      box-shadow:
-        0 6px 0 #cbd5e1,
-        0 10px 0 #94a3b8,
-        0 24px 40px rgba(0, 0, 0, 0.55),
-        inset 0 2px 0 #ffffff,
-        inset 0 -3px 8px rgba(15, 23, 42, 0.08);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 16px;
-      border: 3px solid #f8fafc;
-      transform: rotateX(10deg);
-      transform-style: preserve-3d;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-      position: relative;
-    }
-
-    .card-display::after {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      border-radius: 14px;
-      border: 1.5px dashed rgba(100, 116, 139, 0.28);
-      pointer-events: none;
-    }
-
-    .card-display.flip { animation: cardFlip 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    @keyframes cardFlip {
-      0% { transform: rotateX(10deg) rotateY(-85deg) scale(0.92); opacity: 0.4; }
-      100% { transform: rotateX(10deg) rotateY(0deg) scale(1); opacity: 1; }
-    }
-
-    .card-display.correct { border-color: #22c55e; box-shadow: 0 6px 0 #16a34a, 0 10px 0 #14532d, 0 24px 44px rgba(34, 197, 94, 0.45); }
-    .card-display.wrong { border-color: #ef4444; box-shadow: 0 6px 0 #dc2626, 0 10px 0 #7f1d1d, 0 24px 44px rgba(239, 68, 68, 0.45); }
-
-    .card-item { width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; transform: translateZ(14px); }
-    .card-item svg { width: 104px; height: 104px; filter: drop-shadow(0 8px 6px rgba(15, 23, 42, 0.28)); }
-
-    .feedback-banner {
-      min-height: 32px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-align: center;
-      padding: 6px 16px;
-      border-radius: 999px;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
-    }
-    .feedback-banner.good { color: #bbf7d0; background: rgba(22, 163, 74, 0.35); border: 1px solid rgba(74, 222, 128, 0.4); }
-    .feedback-banner.bad { color: #fecaca; background: rgba(220, 38, 38, 0.35); border: 1px solid rgba(248, 113, 113, 0.4); }
-    .feedback-banner.info { color: #e0f2fe; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255, 255, 255, 0.14); }
-
-    .objects-grid {
+    .top-stage {
       width: 100%;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      transform: rotateX(4deg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 26px;
+      flex-wrap: wrap;
+      min-height: 220px;
     }
 
-    @media (max-width: 640px) {
-      .showcase-strip { gap: 6px; padding: 10px; }
-      .showcase-item svg { width: 46px; height: 46px; }
-      .objects-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-      .card-display { width: 236px; height: 156px; }
-      .card-item svg { width: 86px; height: 86px; }
-    }
-
-    .obj-btn {
-      background: linear-gradient(180deg, #3a4f46 0%, #23332c 65%, #192620 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
-      border-radius: 18px;
-      padding: 14px 8px 10px;
+    /* Deck Stack (Right side like physical board game) */
+    .deck-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      color: var(--text);
-      box-shadow:
-        0 7px 0 #101915,
-        0 14px 22px rgba(0, 0, 0, 0.52),
-        inset 0 2px 0 rgba(255, 255, 255, 0.22);
+    }
+    .deck-stack {
       position: relative;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+      width: 132px;
+      height: 186px;
+      transform: rotate(-8deg);
     }
-
-    .obj-btn::before {
-      content: "";
+    .deck-layer {
       position: absolute;
-      bottom: 42px;
-      width: 62%;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 72%);
-      pointer-events: none;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
     }
-
-    .obj-btn:hover:not(:disabled) {
-      border-color: #fde68a;
-      transform: translateY(-4px);
-      box-shadow: 0 11px 0 #101915, 0 20px 28px rgba(0, 0, 0, 0.58), inset 0 2px 0 rgba(255, 255, 255, 0.3);
-    }
-
-    .obj-btn:active:not(:disabled) {
-      transform: translateY(5px);
-      box-shadow: 0 2px 0 #101915, 0 5px 10px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .obj-btn svg { width: 74px; height: 74px; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.42)); position: relative; z-index: 1; }
-    .obj-btn .name { font-size: 0.88rem; font-weight: 800; text-shadow: 0 2px 3px rgba(0,0,0,0.6); }
-    .obj-btn .key-hint {
-      font-size: 0.72rem;
+    .deck-layer:nth-child(1) { transform: translate(8px, 8px); opacity: 0.7; }
+    .deck-layer:nth-child(2) { transform: translate(4px, 4px); opacity: 0.85; }
+    .deck-layer:nth-child(3) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 6px, transparent 6px 12px),
+        linear-gradient(145deg, #2563eb, #172554);
       color: #fde68a;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(253, 230, 138, 0.25);
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+    .deck-label { font-size: 0.8rem; color: #ecfdf5; font-weight: 700; }
+
+    /* 3D Flip Card */
+    .flip-scene {
+      width: 292px;
+      height: 196px;
+      perspective: 1100px;
+    }
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.2, 0.85, 0.3, 1.05);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-card.is-drawing { animation: drawSlide 0.34s ease-out; }
+
+    @keyframes drawSlide {
+      0% { transform: translate(95px, -18px) rotate(12deg) scale(0.9); opacity: 0.4; }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
     }
 
-    .obj-btn.flash-good { border-color: #4ade80; background: linear-gradient(180deg, #166534, #14532d); box-shadow: 0 7px 0 #052e16, 0 0 24px rgba(74, 222, 128, 0.65); }
-    .obj-btn.flash-bad { border-color: #f87171; background: linear-gradient(180deg, #991b1b, #7f1d1d); box-shadow: 0 7px 0 #450a0a, 0 0 24px rgba(248, 113, 113, 0.65); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 5px solid #f8fafc;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-back {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 8px, transparent 8px 16px),
+        linear-gradient(145deg, #2563eb, #1e3a8a);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fef08a;
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: radial-gradient(circle at 50% 45%, #fef08a 0%, #facc15 65%, #eab308 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-front canvas { width: 100%; height: 100%; display: block; }
+
+    .banner {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+    }
+    .banner.good { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.55); }
+    .banner.bad { color: #fecaca; border-color: rgba(248, 113, 113, 0.55); }
+
+    /* 5 Physical Wooden Pieces */
+    .pieces-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .pieces-grid { grid-template-columns: repeat(3, 1fr); }
+      .flip-scene { width: 256px; height: 172px; }
+    }
+
+    .piece-btn {
+      background: radial-gradient(circle at 50% 78%, rgba(0, 0, 0, 0.45), transparent 72%);
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+    }
+    .piece-btn:hover:not(:disabled) { transform: translateY(-5px); border-color: rgba(253, 230, 138, 0.65); }
+    .piece-btn.win { border-color: var(--good); background: rgba(34, 197, 94, 0.22); }
+    .piece-btn.lose { border-color: var(--bad); background: rgba(239, 68, 68, 0.22); }
+    .piece-btn svg { width: 92px; height: 92px; filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.52)); }
+    .piece-name { font-size: 0.88rem; font-weight: 800; }
+    .piece-key { font-size: 0.72rem; color: var(--gold-soft); opacity: 0.9; }
 
     .hidden { display: none !important; }
-
-    .room-badge {
+    .room-code {
       font-family: monospace;
       font-size: 1.05rem;
-      background: #120e0b;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 10px;
+      background: #120c08;
       border: 1px dashed #38bdf8;
-      color: #38bdf8;
-      letter-spacing: 1px;
+      color: #7dd3fc;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app">
     <header>
       <div class="brand">
         <span>閃靈快手</span>
-        <span class="sub">3D 立體版</span>
+        <span class="pill">木質翻牌版</span>
       </div>
-      <div class="header-actions">
-        <button id="soundToggle" class="btn-secondary">音效：開</button>
-        <button id="backLobbyBtn" class="btn-secondary hidden">返回大廳</button>
+      <div class="actions">
+        <button id="soundBtn" class="btn-dark">音效：開</button>
+        <button id="homeBtn" class="btn-dark hidden">返回大廳</button>
       </div>
     </header>
 
-    <!-- LOBBY VIEW -->
-    <section id="lobbyView" class="panel">
+    <!-- LOBBY -->
+    <section id="lobby" class="panel">
       <div class="hero">
-        <div class="hero-kicker">GEISTESBLITZ · CASTLE EDITION</div>
-        <h1>閃靈快手線上桌遊</h1>
-        <p>翻牌瞬間判斷「完全一致」或「排除法」，在 3D 毛氈桌上搶先抓出正確配件！</p>
-
-        <div class="showcase-strip" id="showcaseStrip"></div>
+        <h1>閃靈快手 · 擬真木質桌遊</h1>
+        <p>右側牌疊抽牌、3D 翻開黃底插畫卡面，立刻抓出桌上對應的木質配件！</p>
       </div>
 
       <div class="mode-grid">
         <div class="mode-card">
-          <span class="mode-tag">SOLO · 無限題數</span>
           <h3>單人練習</h3>
-          <p>即時顯示邏輯解析，練熟顏色與形狀排除法，並統計反應速度與連勝。</p>
-          <button id="startPracticeBtn" class="btn-primary">開始練習</button>
+          <p>完整體驗抽牌與翻牌節奏，每次搶答後顯示「完全一致」或「排除法」解析。</p>
+          <button id="practiceBtn" class="btn-gold">開始練習</button>
         </div>
 
-        <div class="mode-card bot">
-          <span class="mode-tag">AI · 20 張對決</span>
+        <div class="mode-card">
           <h3>VS 機器人對決</h3>
-          <p>三種難度 AI 陪你搶答，抓錯扣 1 分（最低 0 分），看誰先拿下高分。</p>
-          <select id="botDifficulty">
-            <option value="easy">簡單（AI 反應 2.2 ~ 3.4 秒）</option>
-            <option value="normal" selected>普通（AI 反應 1.4 ~ 2.3 秒）</option>
-            <option value="hard">困難（AI 反應 0.85 ~ 1.45 秒）</option>
+          <p>共 20 張牌，翻開後與機器人比手速；抓錯扣 1 分（最低 0 分）。</p>
+          <select id="botLevel">
+            <option value="easy">簡單（AI 反應 2.4 ~ 3.6 秒）</option>
+            <option value="normal" selected>普通（AI 反應 1.5 ~ 2.4 秒）</option>
+            <option value="hard">困難（AI 反應 0.95 ~ 1.55 秒）</option>
           </select>
-          <button id="startBotBtn" class="btn-primary">挑戰機器人</button>
+          <button id="botBtn" class="btn-gold">挑戰機器人</button>
         </div>
 
-        <div class="mode-card online">
-          <span class="mode-tag">P2P · 免後端連線</span>
+        <div class="mode-card">
           <h3>線上雙人連線</h3>
-          <p>產生房號分享給朋友，免伺服器即時同步牌面與分數，一起搶答 20 張牌。</p>
+          <p>免後端 P2P 連線，建立房間並把房號傳給朋友，同步翻牌搶答 20 張。</p>
+          <button id="createRoomBtn" class="btn-gold">建立房間</button>
           <div class="row">
-            <button id="createRoomBtn" class="btn-primary" style="flex:1;">建立房間</button>
+            <input id="joinInput" type="text" placeholder="輸入對方房號" />
+            <button id="joinBtn" class="btn-dark">加入</button>
           </div>
-          <div class="row">
-            <input id="joinRoomInput" type="text" placeholder="輸入對方房號" />
-            <button id="joinRoomBtn" class="btn-secondary">加入</button>
-          </div>
-          <div id="lobbyNetStatus" style="font-size:0.82rem; color:#fde68a;"></div>
+          <div id="netStatus" style="font-size:0.82rem; color:#fde68a;"></div>
         </div>
-      </div>
-
-      <div class="rules-box">
-        <strong>快速規則：</strong>桌上固定有 5 個實體物品：
-        <b>1.白幽靈</b>、<b>2.紅椅子</b>、<b>3.藍書本</b>、<b>4.綠瓶子</b>、<b>5.灰老鼠</b>。
-        翻牌後出現兩個圖案：
-        <b>完全一致</b>直接抓該物；<b>完全不符</b>則抓形狀與顏色都沒出現的那一個。
       </div>
     </section>
 
-    <!-- ONLINE WAITING VIEW -->
-    <section id="waitingView" class="panel hidden" style="text-align:center;">
+    <!-- WAITING -->
+    <section id="waiting" class="panel hidden" style="text-align:center;">
       <h2>等待對手加入...</h2>
-      <p style="color:#d6d3d1; margin:10px 0;">把以下房號複製傳給朋友：</p>
-      <div class="row" style="justify-content:center; margin:14px 0;">
-        <span id="roomCodeText" class="room-badge">產生中...</span>
-        <button id="copyRoomBtn" class="btn-primary">複製房號</button>
+      <p style="color:#d6d3d1; margin:10px 0;">把房號傳給朋友：</p>
+      <div class="row" style="justify-content:center; margin:12px 0;">
+        <span id="roomCode" class="room-code">產生中...</span>
+        <button id="copyBtn" class="btn-gold">複製</button>
       </div>
-      <p id="waitingStatus" style="font-size:0.88rem; color:#fde68a;"></p>
+      <p id="waitText" style="font-size:0.88rem; color:#fde68a;"></p>
     </section>
 
-    <!-- GAME VIEW -->
-    <section id="gameView" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+    <!-- GAME -->
+    <section id="game" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
       <div class="hud">
-        <div class="stat">
-          <div class="label" id="p1Label">你</div>
-          <div class="value" id="p1Score">0</div>
-        </div>
-        <div class="stat" id="p2StatBox">
-          <div class="label" id="p2Label">對手</div>
-          <div class="value" id="p2Score">0</div>
-        </div>
-        <div class="stat">
-          <div class="label">進度</div>
-          <div class="value" id="roundText">1 / 20</div>
-        </div>
-        <div class="stat">
-          <div class="label" id="extraLabel">連勝</div>
-          <div class="value" id="extraValue">0</div>
-        </div>
+        <div class="stat"><div class="label" id="p1Label">你</div><div class="val" id="p1Score">0</div></div>
+        <div class="stat" id="p2Box"><div class="label" id="p2Label">對手</div><div class="val" id="p2Score">0</div></div>
+        <div class="stat"><div class="label">回合</div><div class="val" id="roundVal">1 / 20</div></div>
+        <div class="stat"><div class="label" id="extraLabel">連勝</div><div class="val" id="extraVal">0</div></div>
       </div>
 
-      <div class="table-area">
-        <div class="card-stage">
-          <div id="cardDisplay" class="card-display">
-            <div class="card-item" id="cardLeft"></div>
-            <div class="card-item" id="cardRight"></div>
+      <div class="table-scene">
+        <div class="top-stage">
+          <div class="flip-scene">
+            <div id="flipCard" class="flip-card">
+              <div class="card-face card-back">
+                <div>GEISTESBLITZ</div>
+                <div style="font-size:0.8rem; color:#dbeafe;">翻牌中...</div>
+              </div>
+              <div class="card-face card-front">
+                <canvas id="cardCanvas" width="584" height="392"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-wrap">
+            <div class="deck-stack">
+              <div class="deck-layer"></div>
+              <div class="deck-layer"></div>
+              <div class="deck-layer">牌疊</div>
+            </div>
+            <div id="deckCount" class="deck-label">剩餘 20 張</div>
           </div>
         </div>
 
-        <div id="feedbackBanner" class="feedback-banner info">準備搶答！可使用滑鼠點擊或鍵盤 1~5</div>
+        <div id="banner" class="banner">準備翻牌...</div>
+        <div id="piecesGrid" class="pieces-grid"></div>
 
-        <div class="objects-grid" id="objectsGrid"></div>
-
-        <div id="endControls" class="hidden row">
-          <button id="playAgainBtn" class="btn-good">再玩一局</button>
-          <button id="endBackBtn" class="btn-secondary">返回大廳</button>
+        <div id="endBar" class="hidden row">
+          <button id="againBtn" class="btn-green">再玩一局</button>
+          <button id="endHomeBtn" class="btn-dark">返回大廳</button>
         </div>
       </div>
     </section>
   </div>
 
   <script>
-    const COLORS = {
-      white: { name: "白色", hi: "#ffffff", mid: "#e2e8f0", lo: "#94a3b8", stroke: "#475569" },
-      red:   { name: "紅色", hi: "#fca5a5", mid: "#ef4444", lo: "#991b1b", stroke: "#5c1111" },
-      blue:  { name: "藍色", hi: "#93c5fd", mid: "#2563eb", lo: "#1e3a8a", stroke: "#102154" },
-      green: { name: "綠色", hi: "#86efac", mid: "#16a34a", lo: "#14532d", stroke: "#0b2e19" },
-      gray:  { name: "灰色", hi: "#e2e8f0", mid: "#94a3b8", lo: "#475569", stroke: "#1e293b" }
+    const PALETTE = {
+      white: { name: "白色", hi: "#ffffff", base: "#e5e7eb", shade: "#9ca3af", ink: "#111827" },
+      red:   { name: "紅色", hi: "#fca5a5", base: "#dc2626", shade: "#7f1d1d", ink: "#450a0a" },
+      blue:  { name: "藍色", hi: "#93c5fd", base: "#2563eb", shade: "#1e3a8a", ink: "#172554" },
+      green: { name: "綠色", hi: "#86efac", base: "#16a34a", shade: "#14532d", ink: "#052e16" },
+      gray:  { name: "灰色", hi: "#d1d5db", base: "#6b7280", shade: "#374151", ink: "#111827" }
     };
 
-    const OBJECTS = [
+    const PIECES = [
       { id: "ghost",  key: "1", name: "白幽靈", color: "white" },
       { id: "chair",  key: "2", name: "紅椅子", color: "red" },
       { id: "book",   key: "3", name: "藍書本", color: "blue" },
       { id: "bottle", key: "4", name: "綠瓶子", color: "green" },
       { id: "mouse",  key: "5", name: "灰老鼠", color: "gray" }
     ];
-
-    const OBJ_MAP = Object.fromEntries(OBJECTS.map(o => [o.id, o]));
-    const COLOR_KEYS = Object.keys(COLORS);
+    const PIECE_MAP = Object.fromEntries(PIECES.map(p => [p.id, p]));
+    const COLOR_KEYS = Object.keys(PALETTE);
     const TOTAL_ROUNDS = 20;
-    let svgUid = 0;
 
-    function getItemSVG(shapeId, colorKey) {
-      const c = COLORS[colorKey];
-      const id = `g${++svgUid}`;
+    // Wooden-painted SVG pieces inspired by tabletop pawns
+    function woodenSVG(id, colorKey, uid = Math.random().toString(36).slice(2, 7)) {
+      const c = PALETTE[colorKey];
+      const gId = `w_${id}_${uid}`;
       const defs = `
         <defs>
-          <radialGradient id="${id}_rad" cx="34%" cy="28%" r="72%">
+          <linearGradient id="${gId}" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="${c.hi}"/>
-            <stop offset="52%" stop-color="${c.mid}"/>
-            <stop offset="100%" stop-color="${c.lo}"/>
-          </radialGradient>
-          <linearGradient id="${id}_lin" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${c.hi}"/>
-            <stop offset="48%" stop-color="${c.mid}"/>
-            <stop offset="100%" stop-color="${c.lo}"/>
-          </linearGradient>
-          <linearGradient id="${id}_side" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="${c.mid}"/>
-            <stop offset="100%" stop-color="${c.lo}"/>
+            <stop offset="45%" stop-color="${c.base}"/>
+            <stop offset="100%" stop-color="${c.shade}"/>
           </linearGradient>
         </defs>`;
-
-      switch (shapeId) {
-        case "ghost":
-          return `<svg viewBox="0 0 100 100" aria-label="${c.name}幽靈">
-            ${defs}
-            <ellipse cx="52" cy="91" rx="26" ry="5" fill="rgba(0,0,0,0.22)"/>
-            <path d="M50 11 C27 11 16 29 16 53 L16 84 L29 76 L40 85 L50 76 L60 85 L71 76 L84 84 L84 53 C84 29 73 11 50 11 Z" fill="url(#${id}_rad)" stroke="${c.stroke}" stroke-width="3" stroke-linejoin="round"/>
-            <ellipse cx="36" cy="28" rx="9" ry="14" transform="rotate(24 36 28)" fill="rgba(255,255,255,0.42)"/>
-            <ellipse cx="39" cy="45" rx="5.2" ry="6.2" fill="#0f172a"/><circle cx="37.5" cy="42.8" r="1.8" fill="#ffffff"/>
-            <ellipse cx="61" cy="45" rx="5.2" ry="6.2" fill="#0f172a"/><circle cx="59.5" cy="42.8" r="1.8" fill="#ffffff"/>
-            <ellipse cx="50" cy="60" rx="6.5" ry="7.5" fill="#0f172a"/>
-          </svg>`;
-        case "chair":
-          return `<svg viewBox="0 0 100 100" aria-label="${c.name}椅子">
-            ${defs}
-            <ellipse cx="52" cy="92" rx="30" ry="4.5" fill="rgba(0,0,0,0.22)"/>
-            <rect x="31" y="54" width="9" height="31" rx="2" fill="${c.lo}" stroke="${c.stroke}" stroke-width="2.2"/>
-            <rect x="65" y="54" width="9" height="31" rx="2" fill="${c.lo}" stroke="${c.stroke}" stroke-width="2.2"/>
-            <path d="M29 12 L75 12 L79 16 L79 49 L75 51 L29 51 Z" fill="${c.lo}" stroke="${c.stroke}" stroke-width="2.4" stroke-linejoin="round"/>
-            <rect x="24" y="15" width="48" height="34" rx="4" fill="url(#${id}_lin)" stroke="${c.stroke}" stroke-width="2.8"/>
-            <rect x="29" y="20" width="38" height="6" rx="2" fill="rgba(255,255,255,0.28)"/>
-            <polygon points="24,49 72,49 82,58 18,58" fill="${c.hi}" stroke="${c.stroke}" stroke-width="2.6" stroke-linejoin="round"/>
-            <rect x="18" y="58" width="64" height="10" rx="2.5" fill="url(#${id}_side)" stroke="${c.stroke}" stroke-width="2.6"/>
-            <rect x="22" y="68" width="10" height="22" rx="2" fill="url(#${id}_side)" stroke="${c.stroke}" stroke-width="2.5"/>
-            <rect x="68" y="68" width="10" height="22" rx="2" fill="url(#${id}_side)" stroke="${c.stroke}" stroke-width="2.5"/>
-          </svg>`;
-        case "book":
-          return `<svg viewBox="0 0 100 100" aria-label="${c.name}書本">
-            ${defs}
-            <ellipse cx="52" cy="91" rx="34" ry="5" fill="rgba(0,0,0,0.22)"/>
-            <path d="M18 72 L78 62 L85 78 L24 88 Z" fill="${c.lo}" stroke="${c.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M22 68 L80 58 L82 72 L24 82 Z" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
-            <path d="M16 26 C16 19 20 17 26 16 L30 74 L22 86 C17 85 16 80 16 74 Z" fill="${c.lo}" stroke="${c.stroke}" stroke-width="2.6"/>
-            <path d="M24 16 L76 12 C81 12 83 15 83 19 L82 64 L24 74 Z" fill="url(#${id}_lin)" stroke="${c.stroke}" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M32 23 L74 20 L74 26 L32 29 Z" fill="rgba(255,255,255,0.28)"/>
-            <rect x="38" y="34" width="32" height="14" rx="2" transform="skewY(-5)" fill="rgba(255,255,255,0.88)" stroke="${c.lo}" stroke-width="1.5"/>
-          </svg>`;
-        case "bottle":
-          return `<svg viewBox="0 0 100 100" aria-label="${c.name}瓶子">
-            ${defs}
-            <ellipse cx="52" cy="92" rx="26" ry="5" fill="rgba(0,0,0,0.22)"/>
-            <path d="M41 21 L59 21 L59 35 C73 41 78 52 78 66 L78 81 C78 88 71 91 50 91 C29 91 22 88 22 81 L22 66 C22 52 27 41 41 35 Z" fill="url(#${id}_rad)" stroke="${c.stroke}" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M32 48 C29 56 29 66 30 79 C32 82 36 82 37 78 C36 65 37 55 40 46 Z" fill="rgba(255,255,255,0.45)"/>
-            <path d="M30 58 Q50 64 70 58 L70 76 Q50 82 30 76 Z" fill="#f8fafc" stroke="${c.stroke}" stroke-width="1.8"/>
-            <rect x="38" y="10" width="24" height="11" rx="3" fill="${c.hi}" stroke="${c.stroke}" stroke-width="2.6"/>
-            <rect x="37" y="19" width="26" height="5" rx="2" fill="${c.lo}" stroke="${c.stroke}" stroke-width="2"/>
-          </svg>`;
-        case "mouse":
-          return `<svg viewBox="0 0 100 100" aria-label="${c.name}老鼠">
-            ${defs}
-            <ellipse cx="52" cy="91" rx="28" ry="5" fill="rgba(0,0,0,0.22)"/>
-            <circle cx="29" cy="29" r="15" fill="url(#${id}_rad)" stroke="${c.stroke}" stroke-width="2.6"/><circle cx="30" cy="30" r="8.5" fill="#fda4af" opacity="0.8"/>
-            <circle cx="71" cy="29" r="15" fill="url(#${id}_rad)" stroke="${c.stroke}" stroke-width="2.6"/><circle cx="70" cy="30" r="8.5" fill="#fda4af" opacity="0.8"/>
-            <path d="M20 62 C20 35 80 35 80 62 C80 80 67 88 50 88 C33 88 20 80 20 62 Z" fill="url(#${id}_rad)" stroke="${c.stroke}" stroke-width="2.8"/>
-            <ellipse cx="38" cy="48" rx="9" ry="5" transform="rotate(-18 38 48)" fill="rgba(255,255,255,0.35)"/>
-            <circle cx="39" cy="57" r="4.8" fill="#0f172a"/><circle cx="37.5" cy="55.3" r="1.6" fill="#ffffff"/>
-            <circle cx="61" cy="57" r="4.8" fill="#0f172a"/><circle cx="59.5" cy="55.3" r="1.6" fill="#ffffff"/>
-            <ellipse cx="50" cy="69" rx="6.5" ry="5.5" fill="#fb7185" stroke="${c.stroke}" stroke-width="2"/>
-            <path d="M13 70 Q30 68 38 71 M14 78 Q30 74 39 74 M87 70 Q70 68 62 71 M86 78 Q70 74 61 74" stroke="${c.stroke}" stroke-width="2.3" stroke-linecap="round"/>
-          </svg>`;
+      if (id === "ghost") {
+        return `<svg viewBox="0 0 100 100">${defs}
+          <ellipse cx="50" cy="91" rx="25" ry="5" fill="rgba(0,0,0,0.35)"/>
+          <path d="M50 10 C31 10 24 34 24 68 L24 85 C24 89 76 89 76 85 L76 68 C76 34 69 10 50 10 Z" fill="url(#${gId})" stroke="${c.ink}" stroke-width="2.6"/>
+          <circle cx="42" cy="40" r="4.5" fill="#111827"/><circle cx="58" cy="38" r="4.5" fill="#111827"/>
+          <path d="M39 58 Q51 67 63 54" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>`;
       }
+      if (id === "chair") {
+        return `<svg viewBox="0 0 100 100">${defs}
+          <ellipse cx="52" cy="91" rx="31" ry="5" fill="rgba(0,0,0,0.35)"/>
+          <polygon points="28,16 62,12 62,52 28,56" fill="url(#${gId})" stroke="${c.ink}" stroke-width="2.5"/>
+          <polygon points="18,54 62,48 84,60 40,68" fill="${c.hi}" stroke="${c.ink}" stroke-width="2.5"/>
+          <polygon points="18,54 40,68 40,86 18,74" fill="${c.shade}" stroke="${c.ink}" stroke-width="2.5"/>
+          <polygon points="40,68 84,60 84,78 40,86" fill="url(#${gId})" stroke="${c.ink}" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (id === "book") {
+        return `<svg viewBox="0 0 100 100">${defs}
+          <ellipse cx="52" cy="91" rx="28" ry="5" fill="rgba(0,0,0,0.35)"/>
+          <polygon points="32,18 66,14 76,20 42,24" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+          <polygon points="32,18 42,24 42,84 32,78" fill="url(#${gId})" stroke="${c.ink}" stroke-width="2.5"/>
+          <polygon points="42,24 76,20 76,80 42,84" fill="${c.shade}" stroke="${c.ink}" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (id === "bottle") {
+        return `<svg viewBox="0 0 100 100">${defs}
+          <ellipse cx="50" cy="92" rx="20" ry="4.5" fill="rgba(0,0,0,0.35)"/>
+          <rect x="44" y="10" width="12" height="12" rx="2" fill="${c.hi}" stroke="${c.ink}" stroke-width="2.2"/>
+          <path d="M43 22 L57 22 L66 44 L66 85 C66 89 34 89 34 85 L34 44 Z" fill="url(#${gId})" stroke="${c.ink}" stroke-width="2.5"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 100 100">${defs}
+        <ellipse cx="54" cy="86" rx="28" ry="5" fill="rgba(0,0,0,0.35)"/>
+        <path d="M72 68 Q90 62 94 48" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="52" cy="64" rx="26" ry="18" transform="rotate(-12 52 64)" fill="url(#${gId})" stroke="${c.ink}" stroke-width="2.5"/>
+        <circle cx="30" cy="48" r="9" fill="${c.hi}" stroke="${c.ink}" stroke-width="2.2"/>
+        <circle cx="44" cy="45" r="9" fill="${c.base}" stroke="${c.ink}" stroke-width="2.2"/>
+        <circle cx="24" cy="59" r="3" fill="#111827"/>
+      </svg>`;
     }
 
-    const showcaseStrip = document.getElementById("showcaseStrip");
-    OBJECTS.forEach(obj => {
-      const el = document.createElement("div");
-      el.className = "showcase-item";
-      el.innerHTML = `${getItemSVG(obj.id, obj.color)}<span>${obj.name}</span>`;
-      showcaseStrip.appendChild(el);
-    });
+    // Comic-style yellow card renderer (original artwork)
+    function drawComicCard(card) {
+      const canvas = document.getElementById("cardCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
 
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 30, w * 0.5, h * 0.5, w * 0.68);
+      grad.addColorStop(0, "#fef9c3");
+      grad.addColorStop(0.65, "#facc15");
+      grad.addColorStop(1, "#eab308");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+
+      card.items.forEach((item, idx) => {
+        const cx = idx === 0 ? w * 0.28 : w * 0.72;
+        const cy = h * 0.54;
+        const c = PALETTE[item.color];
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(idx === 0 ? -0.07 : 0.07);
+
+        // Shadow
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        ctx.beginPath();
+        ctx.ellipse(0, 92, 76, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.base;
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 7;
+        ctx.lineJoin = "round";
+
+        if (item.shape === "ghost") {
+          ctx.beginPath();
+          ctx.moveTo(-64, 78);
+          ctx.quadraticCurveTo(-72, -78, 0, -86);
+          ctx.quadraticCurveTo(72, -78, 64, 78);
+          ctx.lineTo(34, 62); ctx.lineTo(0, 82); ctx.lineTo(-34, 62);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#111827";
+          ctx.beginPath(); ctx.arc(-22, -22, 8, 0, Math.PI * 2); ctx.arc(22, -22, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 12, 24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        } else if (item.shape === "chair") {
+          ctx.fillRect(-52, -62, 104, 66); ctx.strokeRect(-52, -62, 104, 66);
+          ctx.fillRect(-66, 4, 132, 26); ctx.strokeRect(-66, 4, 132, 26);
+          ctx.fillRect(-54, 30, 18, 52); ctx.fillRect(36, 30, 18, 52);
+        } else if (item.shape === "book") {
+          ctx.fillRect(-62, -64, 124, 134); ctx.strokeRect(-62, -64, 124, 134);
+          ctx.fillStyle = "#fef3c7"; ctx.fillRect(-44, -48, 88, 102); ctx.strokeRect(-44, -48, 88, 102);
+        } else if (item.shape === "bottle") {
+          ctx.fillRect(-18, -86, 36, 26); ctx.strokeRect(-18, -86, 36, 26);
+          ctx.beginPath(); ctx.moveTo(-20, -60); ctx.lineTo(20, -60); ctx.lineTo(52, -4); ctx.lineTo(52, 82); ctx.lineTo(-52, 82); ctx.lineTo(-52, -4); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.ellipse(0, 10, 68, 52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-44, -36, 24, 0, Math.PI * 2); ctx.arc(44, -36, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(-22, 2, 7, 0, Math.PI * 2); ctx.arc(22, 2, 7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    // Sound
     let soundOn = true;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function beep(freq, duration = 0.12, type = "sine", vol = 0.12) {
+    function beep(freq, dur = 0.1, type = "sine") {
       if (!soundOn) return;
       if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.value = freq; gain.gain.value = vol;
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration); osc.stop(audioCtx.currentTime + duration);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = 0.1;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur); o.stop(audioCtx.currentTime + dur);
     }
-    const playCorrect = () => { beep(523, 0.09); setTimeout(() => beep(659, 0.12), 70); };
-    const playWrong = () => { beep(220, 0.18, "sawtooth", 0.08); };
-    const playFlip = () => { beep(340, 0.05, "triangle", 0.06); };
 
-    const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     function generateCard() {
       if (Math.random() < 0.5) {
-        const target = pickRandom(OBJECTS);
-        const otherObj = pickRandom(OBJECTS.filter(o => o.id !== target.id));
-        const otherColor = pickRandom(COLOR_KEYS.filter(c => c !== otherObj.color && c !== target.color));
-        const items = [{ shape: target.id, color: target.color }, { shape: otherObj.id, color: otherColor }];
+        const target = pick(PIECES);
+        const other = pick(PIECES.filter(p => p.id !== target.id));
+        const wrongColor = pick(COLOR_KEYS.filter(k => k !== other.color && k !== target.color));
+        const items = [{ shape: target.id, color: target.color }, { shape: other.id, color: wrongColor }];
         if (Math.random() < 0.5) items.reverse();
-        return { items, answer: target.id, explain: `完全一致：${COLORS[target.color].name}${target.name.slice(1)}` };
+        return { items, answer: target.id, explain: `完全一致：${PALETTE[target.color].name}${target.name.slice(1)}` };
       }
-      const target = pickRandom(OBJECTS);
-      const shuffled = [...OBJECTS.filter(o => o.id !== target.id)].sort(() => Math.random() - 0.5);
-      const items = [{ shape: shuffled[0].id, color: shuffled[2].color }, { shape: shuffled[1].id, color: shuffled[3].color }];
+      const target = pick(PIECES);
+      const rem = PIECES.filter(p => p.id !== target.id).sort(() => Math.random() - 0.5);
+      const items = [{ shape: rem[0].id, color: rem[2].color }, { shape: rem[1].id, color: rem[3].color }];
       if (Math.random() < 0.5) items.reverse();
-      return { items, answer: target.id, explain: `排除法：牌上沒出現「${target.name}」的形狀與顏色` };
+      return { items, answer: target.id, explain: `排除法：沒出現「${target.name}」的形狀與顏色` };
     }
 
-    let mode = null, currentCard = null, round = 0, p1Score = 0, p2Score = 0, streak = 0, totalAnswered = 0, totalCorrect = 0, cardShownAt = 0, locked = false, botTimer = null, peer = null, conn = null, isHost = false;
-    const lobbyView = document.getElementById("lobbyView"), waitingView = document.getElementById("waitingView"), gameView = document.getElementById("gameView"), backLobbyBtn = document.getElementById("backLobbyBtn"), soundToggle = document.getElementById("soundToggle"), p1Label = document.getElementById("p1Label"), p2Label = document.getElementById("p2Label"), p1ScoreEl = document.getElementById("p1Score"), p2ScoreEl = document.getElementById("p2Score"), p2StatBox = document.getElementById("p2StatBox"), roundText = document.getElementById("roundText"), extraLabel = document.getElementById("extraLabel"), extraValue = document.getElementById("extraValue"), cardDisplay = document.getElementById("cardDisplay"), cardLeft = document.getElementById("cardLeft"), cardRight = document.getElementById("cardRight"), feedbackBanner = document.getElementById("feedbackBanner"), objectsGrid = document.getElementById("objectsGrid"), endControls = document.getElementById("endControls");
+    // State & DOM
+    let mode = null, card = null, round = 1, p1 = 0, p2 = 0, streak = 0, answered = 0, right = 0;
+    let locked = true, shownAt = 0, botTimer = null, flipTimer = null, peer = null, conn = null, isHost = false;
 
-    OBJECTS.forEach(obj => {
-      const btn = document.createElement("button");
-      btn.className = "obj-btn"; btn.dataset.id = obj.id;
-      btn.innerHTML = `${getItemSVG(obj.id, obj.color)}<span class="name">${obj.name}</span><span class="key-hint">按鍵 ${obj.key}</span>`;
-      btn.addEventListener("click", () => handleGuess(obj.id));
-      objectsGrid.appendChild(btn);
+    const lobby = document.getElementById("lobby"), waiting = document.getElementById("waiting"), game = document.getElementById("game");
+    const homeBtn = document.getElementById("homeBtn"), flipCard = document.getElementById("flipCard"), banner = document.getElementById("banner");
+    const piecesGrid = document.getElementById("piecesGrid"), endBar = document.getElementById("endBar");
+
+    PIECES.forEach(p => {
+      const b = document.createElement("button");
+      b.className = "piece-btn"; b.dataset.id = p.id;
+      b.innerHTML = `${woodenSVG(p.id, p.color, p.id)}<span class="piece-name">${p.name}</span><span class="piece-key">鍵盤 ${p.key}</span>`;
+      b.addEventListener("click", () => guess(p.id));
+      piecesGrid.appendChild(b);
     });
 
-    function showView(name) {
-      lobbyView.classList.toggle("hidden", name !== "lobby");
-      waitingView.classList.toggle("hidden", name !== "waiting");
-      gameView.classList.toggle("hidden", name !== "game");
-      backLobbyBtn.classList.toggle("hidden", name === "lobby");
+    function show(view) {
+      lobby.classList.toggle("hidden", view !== "lobby");
+      waiting.classList.toggle("hidden", view !== "waiting");
+      game.classList.toggle("hidden", view !== "game");
+      homeBtn.classList.toggle("hidden", view === "lobby");
     }
-    const setFeedback = (text, kind = "info") => { feedbackBanner.textContent = text; feedbackBanner.className = `feedback-banner ${kind}`; };
-    function updateHUD() {
-      p1ScoreEl.textContent = p1Score; p2ScoreEl.textContent = p2Score;
-      if (mode === "practice") { roundText.textContent = `第 ${round} 題`; extraLabel.textContent = "連勝"; extraValue.textContent = streak; p2StatBox.classList.add("hidden"); }
-      else { roundText.textContent = `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`; extraLabel.textContent = "正確率"; extraValue.textContent = `${totalAnswered ? Math.round((totalCorrect / totalAnswered) * 100) : 0}%`; p2StatBox.classList.remove("hidden"); }
+
+    function updateHud() {
+      document.getElementById("p1Score").textContent = p1;
+      document.getElementById("p2Score").textContent = p2;
+      document.getElementById("deckCount").textContent = `剩餘 ${Math.max(0, TOTAL_ROUNDS - round + 1)} 張`;
+      document.getElementById("p2Box").classList.toggle("hidden", mode === "practice");
+      if (mode === "practice") {
+        document.getElementById("roundVal").textContent = `第 ${round} 張`;
+        document.getElementById("extraLabel").textContent = "連勝";
+        document.getElementById("extraVal").textContent = streak;
+      } else {
+        document.getElementById("roundVal").textContent = `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+        document.getElementById("extraLabel").textContent = "正確率";
+        document.getElementById("extraVal").textContent = `${answered ? Math.round(right / answered * 100) : 0}%`;
+      }
     }
-    function renderCard(card) {
-      currentCard = card; locked = false; cardShownAt = performance.now();
-      cardLeft.innerHTML = getItemSVG(card.items[0].shape, card.items[0].color);
-      cardRight.innerHTML = getItemSVG(card.items[1].shape, card.items[1].color);
-      cardDisplay.classList.remove("correct", "wrong", "flip"); void cardDisplay.offsetWidth; cardDisplay.classList.add("flip");
-      document.querySelectorAll(".obj-btn").forEach(b => b.classList.remove("flash-good", "flash-bad")); playFlip();
+
+    function flipToCard(nextCard, onReady) {
+      card = nextCard;
+      locked = true;
+      clearTimeout(flipTimer);
+      document.querySelectorAll(".piece-btn").forEach(b => b.classList.remove("win", "lose"));
+      drawComicCard(card);
+      flipCard.classList.remove("is-flipped", "is-drawing");
+      void flipCard.offsetWidth;
+      flipCard.classList.add("is-drawing");
+      beep(320, 0.07, "triangle");
+      banner.className = "banner";
+      banner.textContent = "抽牌翻面中...";
+
+      flipTimer = setTimeout(() => {
+        flipCard.classList.add("is-flipped");
+        beep(480, 0.08, "sine");
+        setTimeout(() => {
+          shownAt = performance.now();
+          locked = false;
+          banner.textContent = "翻開了！快抓正確木質配件";
+          if (onReady) onReady();
+        }, 420);
+      }, 260);
     }
-    const flashButton = (id, good) => document.querySelector(`.obj-btn[data-id="${id}"]`)?.classList.add(good ? "flash-good" : "flash-bad");
-    function resetStats() { round = 1; p1Score = 0; p2Score = 0; streak = 0; totalAnswered = 0; totalCorrect = 0; endControls.classList.add("hidden"); clearTimeout(botTimer); }
-    function startPractice() { mode = "practice"; resetStats(); p1Label.textContent = "得分"; showView("game"); updateHUD(); setFeedback("練習模式：自由點擊正確的 3D 物品！", "info"); renderCard(generateCard()); }
-    function startBot() { mode = "bot"; resetStats(); p1Label.textContent = "你"; p2Label.textContent = "機器人"; showView("game"); updateHUD(); nextLocalRound(); }
+
     function scheduleBot() {
       clearTimeout(botTimer);
-      const ranges = { easy: [2200, 3400], normal: [1400, 2300], hard: [850, 1450] };
-      const [min, max] = ranges[document.getElementById("botDifficulty").value];
+      const ranges = { easy: [2400, 3600], normal: [1500, 2400], hard: [950, 1550] };
+      const [a, b] = ranges[document.getElementById("botLevel").value];
       botTimer = setTimeout(() => {
         if (locked || mode !== "bot") return;
-        locked = true; p2Score++; playWrong(); flashButton(currentCard.answer, true); cardDisplay.classList.add("wrong");
-        setFeedback(`機器人搶先抓到「${OBJ_MAP[currentCard.answer].name}」！(${currentCard.explain})`, "bad"); updateHUD();
-        setTimeout(() => { round++; round > TOTAL_ROUNDS ? finishMatch() : nextLocalRound(); }, 1250);
-      }, min + Math.random() * (max - min));
+        locked = true; p2++; beep(210, 0.16, "sawtooth");
+        document.querySelector(`.piece-btn[data-id="${card.answer}"]`)?.classList.add("win");
+        banner.className = "banner bad";
+        banner.textContent = `機器人搶先抓到「${PIECE_MAP[card.answer].name}」！(${card.explain})`;
+        updateHud();
+        setTimeout(nextLocal, 1300);
+      }, a + Math.random() * (b - a));
     }
-    function nextLocalRound() { updateHUD(); renderCard(generateCard()); setFeedback("搶答中！快抓正確物品", "info"); if (mode === "bot") scheduleBot(); }
-    function finishMatch() { locked = true; clearTimeout(botTimer); updateHUD(); endControls.classList.remove("hidden"); setFeedback(p1Score > p2Score ? `遊戲結束！你獲勝了 (${p1Score} : ${p2Score})` : p1Score < p2Score ? `遊戲結束！對手獲勝 (${p1Score} : ${p2Score})` : `遊戲結束！雙方平手 (${p1Score} : ${p2Score})`, p1Score > p2Score ? "good" : p1Score < p2Score ? "bad" : "info"); }
-    function handleGuess(objId) {
-      if (locked || !currentCard) return;
-      if (mode === "online") { isHost ? processOnlineGuess("host", objId) : conn?.open && conn.send({ type: "guess", objId }); return; }
-      const rt = ((performance.now() - cardShownAt) / 1000).toFixed(2); totalAnswered++;
-      if (objId === currentCard.answer) {
-        locked = true; clearTimeout(botTimer); totalCorrect++; p1Score++; streak++; playCorrect(); flashButton(objId, true); cardDisplay.classList.add("correct");
-        setFeedback(`答對了！(${rt}秒) ${currentCard.explain}`, "good"); updateHUD();
-        setTimeout(() => { round++; mode === "bot" && round > TOTAL_ROUNDS ? finishMatch() : nextLocalRound(); }, mode === "practice" ? 900 : 1050);
+
+    function resetGame() {
+      clearTimeout(botTimer); clearTimeout(flipTimer);
+      round = 1; p1 = 0; p2 = 0; streak = 0; answered = 0; right = 0;
+      endBar.classList.add("hidden");
+    }
+
+    function nextLocal() {
+      round++;
+      if (mode === "bot" && round > TOTAL_ROUNDS) {
+        locked = true; endBar.classList.remove("hidden");
+        banner.className = p1 >= p2 ? "banner good" : "banner bad";
+        banner.textContent = `對決結束！你 ${p1} : ${p2} 機器人`;
+        updateHud(); return;
+      }
+      updateHud();
+      flipToCard(generateCard(), () => { if (mode === "bot") scheduleBot(); });
+    }
+
+    function guess(id) {
+      if (locked || !card) return;
+      if (mode === "online") {
+        isHost ? hostJudge("host", id) : conn?.open && conn.send({ type: "guess", id });
+        return;
+      }
+      answered++;
+      const rt = ((performance.now() - shownAt) / 1000).toFixed(2);
+      if (id === card.answer) {
+        locked = true; clearTimeout(botTimer); right++; p1++; streak++;
+        beep(660, 0.12, "sine");
+        document.querySelector(`.piece-btn[data-id="${id}"]`)?.classList.add("win");
+        banner.className = "banner good";
+        banner.textContent = `答對了（${rt}s）！${card.explain}`;
+        updateHud();
+        setTimeout(nextLocal, 1050);
       } else {
-        streak = 0; playWrong(); flashButton(objId, false); cardDisplay.classList.add("wrong");
-        if (mode === "practice") setFeedback(`抓錯囉！再看一次 (${currentCard.explain})`, "bad");
-        else { p1Score = Math.max(0, p1Score - 1); setFeedback("抓錯扣 1 分！快重新搶答", "bad"); }
-        updateHUD(); setTimeout(() => cardDisplay.classList.remove("wrong"), 300);
+        streak = 0; beep(210, 0.16, "sawtooth");
+        document.querySelector(`.piece-btn[data-id="${id}"]`)?.classList.add("lose");
+        if (mode === "practice") {
+          banner.className = "banner bad";
+          banner.textContent = `抓錯了！再看一次（${card.explain}）`;
+        } else {
+          p1 = Math.max(0, p1 - 1);
+          banner.className = "banner bad";
+          banner.textContent = "抓錯扣 1 分！繼續搶答";
+        }
+        updateHud();
       }
     }
+
+    // Online P2P
     function cleanupPeer() { try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} conn = null; peer = null; }
-    function setupConnHandlers(connection) {
-      conn = connection;
-      conn.on("data", data => {
-        if (data.type === "start") { mode = "online"; resetStats(); p1Label.textContent = "你"; p2Label.textContent = "對手"; showView("game"); round = data.round; updateHUD(); renderCard(data.card); setFeedback("搶答中！快抓正確物品", "info"); }
-        else if (data.type === "next") { round = data.round; p1Score = isHost ? data.hostScore : data.guestScore; p2Score = isHost ? data.guestScore : data.hostScore; updateHUD(); renderCard(data.card); setFeedback("搶答中！快抓正確物品", "info"); }
-        else if (data.type === "result") { locked = true; p1Score = isHost ? data.hostScore : data.guestScore; p2Score = isHost ? data.guestScore : data.hostScore; const iWon = (isHost && data.winner === "host") || (!isHost && data.winner === "guest"); iWon ? playCorrect() : playWrong(); flashButton(currentCard.answer, true); cardDisplay.classList.add(iWon ? "correct" : "wrong"); setFeedback(`${iWon ? "你搶先答對！" : "對手搶先答對！"} (${data.explain})`, iWon ? "good" : "bad"); updateHUD(); }
-        else if (data.type === "wrong") { p1Score = isHost ? data.hostScore : data.guestScore; p2Score = isHost ? data.guestScore : data.hostScore; updateHUD(); if ((isHost && data.who === "host") || (!isHost && data.who === "guest")) { playWrong(); flashButton(data.objId, false); setFeedback("抓錯扣 1 分！", "bad"); } }
-        else if (data.type === "end") { p1Score = isHost ? data.hostScore : data.guestScore; p2Score = isHost ? data.guestScore : data.hostScore; finishMatch(); }
-        else if (data.type === "guess" && isHost) processOnlineGuess("guest", data.objId);
-      });
-      conn.on("close", () => { setFeedback("對手已離線", "bad"); locked = true; });
+    function hostSendRound() {
+      const next = generateCard();
+      conn.send({ type: "round", round, card: next, p1, p2 });
+      updateHud();
+      flipToCard(next);
     }
-    function hostSendNextRound() {
-      const card = generateCard();
-      if (round === 1) { conn.send({ type: "start", round, card }); mode = "online"; p1Label.textContent = "你 (房主)"; p2Label.textContent = "對手"; showView("game"); updateHUD(); renderCard(card); setFeedback("搶答中！快抓正確物品", "info"); }
-      else { conn.send({ type: "next", round, card, hostScore: p1Score, guestScore: p2Score }); updateHUD(); renderCard(card); setFeedback("搶答中！快抓正確物品", "info"); }
-    }
-    function processOnlineGuess(who, objId) {
+    function hostJudge(who, id) {
       if (locked) return;
-      if (objId === currentCard.answer) {
-        locked = true; who === "host" ? (p1Score++, totalCorrect++, totalAnswered++) : p2Score++;
-        conn.send({ type: "result", winner: who, hostScore: p1Score, guestScore: p2Score, explain: currentCard.explain });
-        const iWon = who === "host"; iWon ? playCorrect() : playWrong(); flashButton(currentCard.answer, true); cardDisplay.classList.add(iWon ? "correct" : "wrong");
-        setFeedback(`${iWon ? "你搶先答對！" : "對手搶先答對！"} (${currentCard.explain})`, iWon ? "good" : "bad"); updateHUD();
-        setTimeout(() => { round++; if (round > TOTAL_ROUNDS) { conn.send({ type: "end", hostScore: p1Score, guestScore: p2Score }); finishMatch(); } else hostSendNextRound(); }, 1200);
+      if (id === card.answer) {
+        locked = true;
+        if (who === "host") { p1++; right++; answered++; } else p2++;
+        conn.send({ type: "result", winner: who, p1, p2, explain: card.explain, answer: card.answer });
+        const win = who === "host";
+        beep(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth");
+        document.querySelector(`.piece-btn[data-id="${card.answer}"]`)?.classList.add("win");
+        banner.className = win ? "banner good" : "banner bad";
+        banner.textContent = `${win ? "你搶先答對！" : "對手搶先答對！"}（${card.explain}）`;
+        updateHud();
+        setTimeout(() => {
+          round++;
+          if (round > TOTAL_ROUNDS) {
+            conn.send({ type: "end", p1, p2 });
+            endBar.classList.remove("hidden");
+            banner.textContent = `連線結束！你 ${p1} : ${p2} 對手`;
+          } else hostSendRound();
+        }, 1250);
       } else {
-        if (who === "host") { p1Score = Math.max(0, p1Score - 1); totalAnswered++; playWrong(); flashButton(objId, false); setFeedback("抓錯扣 1 分！", "bad"); }
-        else p2Score = Math.max(0, p2Score - 1);
-        conn.send({ type: "wrong", who, objId, hostScore: p1Score, guestScore: p2Score }); updateHUD();
+        if (who === "host") { p1 = Math.max(0, p1 - 1); answered++; beep(210, 0.15, "sawtooth"); } else p2 = Math.max(0, p2 - 1);
+        conn.send({ type: "wrong", who, id, p1, p2 });
+        updateHud();
       }
     }
-    document.getElementById("createRoomBtn").addEventListener("click", () => {
-      cleanupPeer(); isHost = true; showView("waiting"); document.getElementById("roomCodeText").textContent = "建立中..."; document.getElementById("waitingStatus").textContent = "正在連線至 P2P 伺服器...";
+    function bindConn(c) {
+      conn = c;
+      conn.on("data", d => {
+        if (d.type === "round") {
+          mode = "online"; show("game"); round = d.round; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1;
+          updateHud(); flipToCard(d.card);
+        } else if (d.type === "result") {
+          locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1;
+          const win = (isHost && d.winner === "host") || (!isHost && d.winner === "guest");
+          beep(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth");
+          document.querySelector(`.piece-btn[data-id="${d.answer}"]`)?.classList.add("win");
+          banner.className = win ? "banner good" : "banner bad";
+          banner.textContent = `${win ? "你搶先答對！" : "對手搶先答對！"}（${d.explain}）`;
+          updateHud();
+        } else if (d.type === "wrong") {
+          p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud();
+          if ((isHost && d.who === "host") || (!isHost && d.who === "guest")) {
+            beep(210, 0.15, "sawtooth");
+            document.querySelector(`.piece-btn[data-id="${d.id}"]`)?.classList.add("lose");
+            banner.className = "banner bad"; banner.textContent = "抓錯扣 1 分！";
+          }
+        } else if (d.type === "end") {
+          locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1;
+          endBar.classList.remove("hidden"); banner.textContent = `連線結束！你 ${p1} : ${p2} 對手`; updateHud();
+        } else if (d.type === "guess" && isHost) hostJudge("guest", d.id);
+      });
+    }
+
+    document.getElementById("practiceBtn").onclick = () => { mode = "practice"; resetGame(); document.getElementById("p1Label").textContent = "得分"; show("game"); updateHud(); flipToCard(generateCard()); };
+    document.getElementById("botBtn").onclick = () => { mode = "bot"; resetGame(); document.getElementById("p1Label").textContent = "你"; document.getElementById("p2Label").textContent = "機器人"; show("game"); updateHud(); flipToCard(generateCard(), scheduleBot); };
+    document.getElementById("createRoomBtn").onclick = () => {
+      cleanupPeer(); isHost = true; show("waiting"); document.getElementById("roomCode").textContent = "建立中...";
       peer = new Peer();
-      peer.on("open", id => { document.getElementById("roomCodeText").textContent = id; document.getElementById("waitingStatus").textContent = "等待對手輸入房號加入..."; });
-      peer.on("connection", connection => { setupConnHandlers(connection); connection.on("open", () => { resetStats(); hostSendNextRound(); }); });
-      peer.on("error", err => { document.getElementById("waitingStatus").textContent = "連線錯誤：" + err.message; });
+      peer.on("open", id => { document.getElementById("roomCode").textContent = id; document.getElementById("waitText").textContent = "等待朋友加入..."; });
+      peer.on("connection", c => { bindConn(c); c.on("open", () => { resetGame(); mode = "online"; show("game"); hostSendRound(); }); });
+    };
+    document.getElementById("joinBtn").onclick = () => {
+      const id = document.getElementById("joinInput").value.trim();
+      if (!id) return;
+      cleanupPeer(); isHost = false; document.getElementById("netStatus").textContent = "連線中...";
+      peer = new Peer();
+      peer.on("open", () => { bindConn(peer.connect(id)); });
+    };
+    document.getElementById("copyBtn").onclick = () => navigator.clipboard.writeText(document.getElementById("roomCode").textContent);
+    document.getElementById("soundBtn").onclick = e => { soundOn = !soundOn; e.target.textContent = `音效：${soundOn ? "開" : "關"}`; };
+    const goHome = () => { clearTimeout(botTimer); clearTimeout(flipTimer); cleanupPeer(); mode = null; show("lobby"); };
+    homeBtn.onclick = goHome; document.getElementById("endHomeBtn").onclick = goHome;
+    document.getElementById("againBtn").onclick = () => {
+      if (mode === "practice") document.getElementById("practiceBtn").click();
+      else if (mode === "bot") document.getElementById("botBtn").click();
+      else if (mode === "online" && isHost && conn?.open) { resetGame(); hostSendRound(); }
+    };
+    window.addEventListener("keydown", e => {
+      if (game.classList.contains("hidden")) return;
+      const p = PIECES.find(x => x.key === e.key);
+      if (p) guess(p.id);
     });
-    document.getElementById("joinRoomBtn").addEventListener("click", () => {
-      const targetId = document.getElementById("joinRoomInput").value.trim(), statusEl = document.getElementById("lobbyNetStatus");
-      if (!targetId) { statusEl.textContent = "請先輸入對方房號"; return; }
-      cleanupPeer(); isHost = false; statusEl.textContent = "正在連線至房間..."; peer = new Peer();
-      peer.on("open", () => { const c = peer.connect(targetId); setupConnHandlers(c); c.on("open", () => { statusEl.textContent = ""; }); });
-      peer.on("error", err => { statusEl.textContent = "加入失敗：" + err.message; });
-    });
-    document.getElementById("copyRoomBtn").addEventListener("click", () => { navigator.clipboard.writeText(document.getElementById("roomCodeText").textContent).then(() => { document.getElementById("waitingStatus").textContent = "房號已複製！傳給朋友即可開始"; }); });
-    document.getElementById("startPracticeBtn").addEventListener("click", startPractice);
-    document.getElementById("startBotBtn").addEventListener("click", startBot);
-    soundToggle.addEventListener("click", () => { soundOn = !soundOn; soundToggle.textContent = `音效：${soundOn ? "開" : "關"}`; });
-    function goHome() { clearTimeout(botTimer); cleanupPeer(); mode = null; showView("lobby"); }
-    backLobbyBtn.addEventListener("click", goHome); document.getElementById("endBackBtn").addEventListener("click", goHome);
-    document.getElementById("playAgainBtn").addEventListener("click", () => { if (mode === "bot") startBot(); else if (mode === "practice") startPractice(); else if (mode === "online" && isHost && conn?.open) { resetStats(); hostSendNextRound(); } });
-    window.addEventListener("keydown", e => { if (gameView.classList.contains("hidden")) return; const obj = OBJECTS.find(o => o.key === e.key); if (obj) handleGuess(obj.id); });
   </script>
 </body>
-</html>
+</html
