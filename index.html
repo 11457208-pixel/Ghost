@@ -139,7 +139,7 @@
 
     .hud {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
     }
     .stat {
@@ -150,7 +150,7 @@
       text-align: center;
     }
     .stat .label { font-size: 0.72rem; color: #d6d3d1; }
-    .stat .val { font-size: 1.25rem; font-weight: 900; color: var(--gold-soft); margin-top: 2px; }
+    .stat .val { font-size: 1.2rem; font-weight: 900; color: var(--gold-soft); margin-top: 2px; }
 
     .table-scene {
       border-radius: 26px;
@@ -362,6 +362,8 @@
         <div class="stat" id="p2Box"><div class="label" id="p2Label">對手</div><div class="val" id="p2Score">0</div></div>
         <div class="stat"><div class="label">回合</div><div class="val" id="roundVal">1 / 20</div></div>
         <div class="stat"><div class="label" id="extraLabel">連勝</div><div class="val" id="extraVal">0</div></div>
+        <div class="stat"><div class="label">平均秒數</div><div class="val" id="avgVal">-</div></div>
+        <div class="stat"><div class="label">正確率</div><div class="val" id="accVal">0%</div></div>
       </div>
 
       <div class="table-scene">
@@ -439,6 +441,27 @@
       return tex;
     }
 
+    // Smooth conical ghost with rounded dome top
+    function buildGhostLatheGeometry() {
+      const pts = [];
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const y = t * 2.38;
+        let r;
+        if (t < 0.65) {
+          r = 0.82 * (1 - t * 0.66);
+        } else {
+          const u = (t - 0.65) / 0.35;
+          r = 0.82 * (1 - 0.65 * 0.66) * Math.cos(u * Math.PI * 0.495);
+        }
+        pts.push(new THREE.Vector2(Math.max(0.004, r), y));
+      }
+      const geo = new THREE.LatheGeometry(pts, 36);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
     let scene, camera, renderer, pieceMeshes = {}, pieceLift = {};
 
     function initThree() {
@@ -474,6 +497,8 @@
       scene.add(plane);
 
       const spacing = 2.35;
+      const ghostGeo = buildGhostLatheGeometry();
+
       PIECES.forEach((p, idx) => {
         const pal = PALETTE[p.color];
         const mat = new THREE.MeshStandardMaterial({
@@ -485,13 +510,11 @@
         group.position.set((idx - 2) * spacing, -1.1, 0);
 
         if (p.id === "ghost") {
-          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 1.85, 28), mat);
-          body.position.y = 0.92; body.castShadow = true; group.add(body);
-          const head = new THREE.Mesh(new THREE.SphereGeometry(0.56, 28, 20), mat);
-          head.scale.set(0.85, 1.35, 0.85); head.position.y = 1.95; head.castShadow = true; group.add(head);
+          const ghost = new THREE.Mesh(ghostGeo, mat);
+          ghost.castShadow = true; group.add(ghost);
           const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), eyeMat); e1.position.set(-0.16, 1.92, 0.45);
-          const e2 = e1.clone(); e2.position.x = 0.16; group.add(e1, e2);
+          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeMat); e1.position.set(-0.14, 1.48, 0.35);
+          const e2 = e1.clone(); e2.position.x = 0.14; group.add(e1, e2);
         } else if (p.id === "chair") {
           const seat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.28, 1.25), mat);
           seat.position.y = 0.75; seat.castShadow = true; group.add(seat);
@@ -606,13 +629,14 @@
 
         if (item.shape === "ghost") {
           ctx.beginPath();
-          ctx.moveTo(-42, 82);
-          ctx.quadraticCurveTo(-48, -68, 0, -88);
-          ctx.quadraticCurveTo(48, -68, 42, 82);
+          ctx.moveTo(-64, 84);
+          ctx.lineTo(-22, -62);
+          ctx.quadraticCurveTo(0, -96, 22, -62);
+          ctx.lineTo(64, 84);
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#111827";
           ctx.beginPath(); ctx.arc(-16, -24, 6.5, 0, Math.PI * 2); ctx.arc(16, -24, 6.5, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(0, 6, 18, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 10, 18, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
         } else if (item.shape === "chair") {
           ctx.fillRect(-44, -68, 84, 64); ctx.strokeRect(-44, -68, 84, 64);
           ctx.fillRect(-58, -4, 118, 26); ctx.strokeRect(-58, -4, 118, 26);
@@ -714,6 +738,7 @@
     }
 
     let mode = null, card = null, round = 1, p1 = 0, p2 = 0, streak = 0, answered = 0, right = 0;
+    let totalRt = 0, bestRt = null, openAt = 0;
     let locked = true, botTimer = null, flipTimer = null, peer = null, conn = null, isHost = false;
 
     const lobby = document.getElementById("lobby"), waiting = document.getElementById("waiting"), game = document.getElementById("game");
@@ -747,9 +772,11 @@
         document.getElementById("extraVal").textContent = streak;
       } else {
         document.getElementById("roundVal").textContent = `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
-        document.getElementById("extraLabel").textContent = "正確率";
-        document.getElementById("extraVal").textContent = `${answered ? Math.round(right / answered * 100) : 0}%`;
+        document.getElementById("extraLabel").textContent = "連勝";
+        document.getElementById("extraVal").textContent = streak;
       }
+      document.getElementById("avgVal").textContent = right > 0 ? `${(totalRt / right).toFixed(2)}s` : "-";
+      document.getElementById("accVal").textContent = `${answered > 0 ? Math.round(right / answered * 100) : 0}%`;
     }
 
     function flipToCard(nextCard, onReady) {
@@ -761,7 +788,12 @@
       playFlipSound(); banner.className = "banner"; banner.textContent = "翻牌中...";
       flipTimer = setTimeout(() => {
         flipCard.classList.add("is-flipped"); playFlipSound();
-        setTimeout(() => { locked = false; banner.textContent = "快搶正確物品！"; if (onReady) onReady(); }, 380);
+        setTimeout(() => {
+          openAt = performance.now();
+          locked = false;
+          banner.textContent = "快搶正確物品！（1.2s 內速答 +1）";
+          if (onReady) onReady();
+        }, 380);
       }, 240);
     }
 
@@ -769,40 +801,56 @@
       clearTimeout(botTimer);
       const ranges = { easy: [2400, 3600], normal: [1500, 2400], hard: [950, 1550] };
       const [a, b] = ranges[document.getElementById("botLevel").value];
+      const delay = a + Math.random() * (b - a);
       botTimer = setTimeout(() => {
         if (locked || mode !== "bot") return;
-        locked = true; p2++; playWhooshTriple(); pieceLift[card.answer] = 1.15;
+        locked = true; streak = 0;
+        const speedBonus = delay <= 1200 ? 3 : 2;
+        p2 += speedBonus;
+        playWhooshTriple(); pieceLift[card.answer] = 1.15;
         document.querySelector(`.piece-hit[data-id="${card.answer}"]`)?.classList.add("win", "grabbed");
         playTone(220, 0.16, "sawtooth");
-        banner.className = "banner bad"; banner.textContent = `對手搶先：${card.label}`;
+        banner.className = "banner bad";
+        banner.textContent = `對手搶先（${(delay / 1000).toFixed(2)}s, +${speedBonus}）：${card.label}`;
         updateHud(); setTimeout(nextLocal, 1200);
-      }, a + Math.random() * (b - a));
+      }, delay);
     }
 
-    function resetGame() { clearTimeout(botTimer); clearTimeout(flipTimer); round = 1; p1 = 0; p2 = 0; streak = 0; answered = 0; right = 0; endBar.classList.add("hidden"); }
+    function resetGame() {
+      clearTimeout(botTimer); clearTimeout(flipTimer);
+      round = 1; p1 = 0; p2 = 0; streak = 0; answered = 0; right = 0; totalRt = 0; bestRt = null;
+      endBar.classList.add("hidden");
+    }
 
     function nextLocal() {
       round++;
       if (mode === "bot" && round > TOTAL_ROUNDS) {
         locked = true; endBar.classList.remove("hidden");
+        const bestText = bestRt !== null ? `｜最快 ${bestRt.toFixed(2)}s` : "";
         banner.className = p1 >= p2 ? "banner good" : "banner bad";
-        banner.textContent = `結束！${p1} : ${p2}`; updateHud(); return;
+        banner.textContent = `結束！${p1} : ${p2}${bestText}`; updateHud(); return;
       }
       updateHud(); flipToCard(generateCard(), () => { if (mode === "bot") scheduleBot(); });
     }
 
     function guess(id) {
       if (locked || !card) return;
+      const rt = Math.max(0.05, (performance.now() - openAt) / 1000);
       ensureAudio(); playWhooshTriple(); pieceLift[id] = 1.1;
       const btn = document.querySelector(`.piece-hit[data-id="${id}"]`);
       btn?.classList.add("grabbed");
       flipCard.classList.remove("is-whoosh"); void flipCard.offsetWidth; flipCard.classList.add("is-whoosh");
-      if (mode === "online") { isHost ? hostJudge("host", id) : conn?.open && conn.send({ type: "guess", id }); return; }
+      if (mode === "online") { isHost ? hostJudge("host", id, rt) : conn?.open && conn.send({ type: "guess", id, rt }); return; }
       answered++;
       if (id === card.answer) {
-        locked = true; clearTimeout(botTimer); right++; p1++; streak++;
+        locked = true; clearTimeout(botTimer); right++; streak++;
+        totalRt += rt; bestRt = bestRt === null ? rt : Math.min(bestRt, rt);
+        const speedBonus = rt <= 1.2 ? 1 : 0;
+        const gained = (mode === "practice" ? 1 : 2) + speedBonus;
+        p1 += gained;
         setTimeout(() => playTone(660, 0.13, "sine"), 140);
-        btn?.classList.add("win"); banner.className = "banner good"; banner.textContent = `答對！${card.label}`;
+        btn?.classList.add("win"); banner.className = "banner good";
+        banner.textContent = `答對（${rt.toFixed(2)}s, +${gained}）！${card.label}`;
         updateHud(); setTimeout(nextLocal, 1000);
       } else {
         streak = 0; setTimeout(() => playTone(210, 0.16, "sawtooth"), 140);
@@ -815,18 +863,23 @@
 
     function cleanupPeer() { try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} conn = null; peer = null; }
     function hostSendRound() { const next = generateCard(); conn.send({ type: "round", round, card: next, p1, p2 }); updateHud(); flipToCard(next); }
-    function hostJudge(who, id) {
+    function hostJudge(who, id, rt = 1.5) {
       if (locked) return;
       if (id === card.answer) {
-        locked = true; if (who === "host") { p1++; right++; answered++; } else p2++;
-        conn.send({ type: "result", winner: who, p1, p2, label: card.label, answer: card.answer });
+        locked = true;
+        const gained = 2 + (rt <= 1.2 ? 1 : 0);
+        if (who === "host") { p1 += gained; right++; answered++; streak++; totalRt += rt; bestRt = bestRt === null ? rt : Math.min(bestRt, rt); }
+        else { p2 += gained; streak = 0; }
+        conn.send({ type: "result", winner: who, p1, p2, gained, rt, label: card.label, answer: card.answer });
         const win = who === "host"; pieceLift[card.answer] = 1.15;
         setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140);
         document.querySelector(`.piece-hit[data-id="${card.answer}"]`)?.classList.add("win");
-        banner.className = win ? "banner good" : "banner bad"; banner.textContent = `${win ? "答對！" : "對手搶先："} ${card.label}`; updateHud();
+        banner.className = win ? "banner good" : "banner bad";
+        banner.textContent = `${win ? "答對" : "對手搶先"}（${rt.toFixed(2)}s, +${gained}）：${card.label}`; updateHud();
         setTimeout(() => { round++; if (round > TOTAL_ROUNDS) { conn.send({ type: "end", p1, p2 }); endBar.classList.remove("hidden"); banner.textContent = `結束！${p1} : ${p2}`; } else hostSendRound(); }, 1200);
       } else {
-        if (who === "host") { p1 = Math.max(0, p1 - 1); answered++; setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); } else p2 = Math.max(0, p2 - 1);
+        if (who === "host") { p1 = Math.max(0, p1 - 1); answered++; streak = 0; setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); }
+        else p2 = Math.max(0, p2 - 1);
         conn.send({ type: "wrong", who, id, p1, p2 }); updateHud();
       }
     }
@@ -834,10 +887,19 @@
       conn = c;
       conn.on("data", d => {
         if (d.type === "round") { mode = "online"; show("game"); round = d.round; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); flipToCard(d.card); }
-        else if (d.type === "result") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; const win = (isHost && d.winner === "host") || (!isHost && d.winner === "guest"); playWhooshTriple(); pieceLift[d.answer] = 1.15; setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.answer}"]`)?.classList.add("win"); banner.className = win ? "banner good" : "banner bad"; banner.textContent = `${win ? "答對！" : "對手搶先："} ${d.label}`; updateHud(); }
+        else if (d.type === "result") {
+          locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1;
+          const win = (isHost && d.winner === "host") || (!isHost && d.winner === "guest");
+          if (win) { right++; answered++; streak++; totalRt += d.rt; bestRt = bestRt === null ? d.rt : Math.min(bestRt, d.rt); } else streak = 0;
+          playWhooshTriple(); pieceLift[d.answer] = 1.15;
+          setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140);
+          document.querySelector(`.piece-hit[data-id="${d.answer}"]`)?.classList.add("win");
+          banner.className = win ? "banner good" : "banner bad";
+          banner.textContent = `${win ? "答對" : "對手搶先"}（${d.rt.toFixed(2)}s, +${d.gained}）：${d.label}`; updateHud();
+        }
         else if (d.type === "wrong") { p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); if ((isHost && d.who === "host") || (!isHost && d.who === "guest")) { setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.id}"]`)?.classList.add("lose"); banner.className = "banner bad"; banner.textContent = "抓錯 -1 分"; } }
         else if (d.type === "end") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; endBar.classList.remove("hidden"); banner.textContent = `結束！${p1} : ${p2}`; updateHud(); }
-        else if (d.type === "guess" && isHost) hostJudge("guest", d.id);
+        else if (d.type === "guess" && isHost) hostJudge("guest", d.id, d.rt);
       });
     }
 
