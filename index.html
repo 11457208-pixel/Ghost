@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,13 +18,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
       background:
         radial-gradient(ellipse 80% 45% at 50% 0%, rgba(251, 191, 36, 0.16), transparent 65%),
         radial-gradient(circle at 50% 20%, #3a271b 0%, #1b120c 65%, #0c0805 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 12px;
       display: flex;
       justify-content: center;
     }
@@ -34,7 +34,7 @@
       max-width: 1040px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     header {
@@ -49,7 +49,7 @@
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
     }
 
-    .brand { font-size: 1.2rem; font-weight: 900; letter-spacing: 3px; color: var(--gold-soft); }
+    .brand { font-size: 1.25rem; font-weight: 900; letter-spacing: 3px; color: var(--gold-soft); }
     .actions { display: flex; gap: 8px; align-items: center; }
 
     button {
@@ -111,7 +111,7 @@
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
       margin-top: 18px;
     }
@@ -124,7 +124,7 @@
       flex-direction: column;
       gap: 10px;
     }
-    .mode-card .tag { color: #fef3c7; font-weight: 900; letter-spacing: 2px; font-size: 1.05rem; }
+    .mode-card h3 { color: #fef3c7; font-size: 1.1rem; }
 
     select, input[type="text"] {
       width: 100%;
@@ -139,29 +139,29 @@
 
     .hud {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
     .stat {
       background: linear-gradient(180deg, #2d2017, #1a120d);
       border: 1px solid rgba(253, 230, 138, 0.18);
       border-radius: 14px;
-      padding: 10px;
+      padding: 8px 6px;
       text-align: center;
     }
-    .stat .label { font-size: 0.78rem; color: #d6d3d1; }
-    .stat .val { font-size: 1.35rem; font-weight: 900; color: var(--gold-soft); margin-top: 2px; }
+    .stat .label { font-size: 0.72rem; color: #d6d3d1; }
+    .stat .val { font-size: 1.25rem; font-weight: 900; color: var(--gold-soft); margin-top: 2px; }
 
     .table-scene {
       border-radius: 26px;
-      border: 9px solid #4e3422;
+      border: 8px solid #4e3422;
       background: radial-gradient(circle at 50% 30%, #1e624b 0%, #0c2b20 78%);
       box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75), inset 0 0 65px rgba(0, 0, 0, 0.55);
-      padding: 20px 16px 22px;
+      padding: 18px 12px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .top-stage {
@@ -169,31 +169,31 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 24px;
+      gap: 18px;
       flex-wrap: wrap;
-      min-height: 214px;
+      min-height: 180px;
     }
 
     .deck-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .deck-stack { position: relative; width: 126px; height: 180px; transform: rotate(-7deg); }
+    .deck-stack { position: relative; width: 102px; height: 148px; transform: rotate(-7deg); }
     .deck-layer {
       position: absolute;
       inset: 0;
-      border-radius: 14px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
       border: 3px solid #f8fafc;
       box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
     }
-    .deck-layer:nth-child(1) { transform: translate(8px, 8px); opacity: 0.7; }
-    .deck-layer:nth-child(2) { transform: translate(4px, 4px); opacity: 0.85; }
+    .deck-layer:nth-child(1) { transform: translate(7px, 7px); opacity: 0.7; }
+    .deck-layer:nth-child(2) { transform: translate(3.5px, 3.5px); opacity: 0.85; }
     .deck-layer:nth-child(3) {
       background:
         repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 8px, transparent 8px 16px),
         linear-gradient(145deg, #2563eb, #172554);
     }
-    .deck-count { font-size: 0.85rem; color: #ecfdf5; font-weight: 800; }
+    .deck-count { font-size: 0.8rem; color: #ecfdf5; font-weight: 800; }
 
-    .flip-scene { width: 292px; height: 196px; perspective: 1100px; }
+    .flip-scene { width: 270px; height: 182px; perspective: 1100px; }
     .flip-card {
       width: 100%;
       height: 100%;
@@ -206,7 +206,7 @@
     .flip-card.is-whoosh { animation: grabWhoosh 0.28s ease-out; }
 
     @keyframes drawSlide {
-      0% { transform: translate(95px, -18px) rotate(12deg) scale(0.9); opacity: 0.4; }
+      0% { transform: translate(85px, -16px) rotate(12deg) scale(0.9); opacity: 0.4; }
       100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
     }
     @keyframes grabWhoosh {
@@ -240,7 +240,7 @@
       padding: 6px 16px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.16);
       text-align: center;
@@ -248,44 +248,49 @@
     .banner.good { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.55); }
     .banner.bad { color: #fecaca; border-color: rgba(248, 113, 113, 0.55); }
 
+    /* Expanded 3D Wood Stage */
     .wood-stage-wrap {
       width: 100%;
       position: relative;
       border-radius: 20px;
       overflow: hidden;
-      border: 2px solid rgba(253, 230, 138, 0.22);
+      border: 2px solid rgba(253, 230, 138, 0.24);
       background: radial-gradient(circle at 50% 40%, #246f55, #0a241b);
       box-shadow: inset 0 10px 28px rgba(0, 0, 0, 0.55);
     }
-    #threeCanvas { width: 100%; height: 230px; display: block; }
+    #threeCanvas { width: 100%; height: 260px; display: block; }
     .pieces-overlay { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
     .piece-hit {
       background: transparent;
       border: 2px solid transparent;
       border-radius: 14px;
+      padding: 0 2px 10px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding-bottom: 8px;
+      gap: 3px;
       color: #fff;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
       box-shadow: none;
     }
     .piece-hit.win { border-color: var(--good); background: rgba(34, 197, 94, 0.18); }
     .piece-hit.lose { border-color: var(--bad); background: rgba(239, 68, 68, 0.22); }
-    .piece-hit.grabbed { transform: translateY(-8px) scale(1.04); }
+    .piece-hit.grabbed { transform: translateY(-6px); }
+    .piece-name { font-size: 0.78rem; font-weight: 800; }
     .piece-key {
-      font-size: 0.78rem;
-      padding: 2px 9px;
+      font-size: 0.7rem;
+      padding: 1px 8px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.58);
       color: var(--gold-soft);
     }
 
     @media (max-width: 680px) {
-      #threeCanvas { height: 190px; }
-      .flip-scene { width: 256px; height: 172px; }
+      #threeCanvas { height: 230px; }
+      .flip-scene { width: 236px; height: 158px; }
+      .deck-stack { width: 82px; height: 120px; }
+      .piece-name { font-size: 0.7rem; }
     }
 
     .hidden { display: none !important; }
@@ -317,26 +322,26 @@
 
       <div class="mode-grid">
         <div class="mode-card">
-          <div class="tag">SOLO</div>
-          <button id="practiceBtn" class="btn-gold">▶</button>
+          <h3>單人練習</h3>
+          <button id="practiceBtn" class="btn-gold">開始練習</button>
         </div>
 
         <div class="mode-card">
-          <div class="tag">VS AI</div>
+          <h3>VS 機器人</h3>
           <select id="botLevel">
-            <option value="easy">★☆☆</option>
-            <option value="normal" selected>★★☆</option>
-            <option value="hard">★★★</option>
+            <option value="easy">簡單</option>
+            <option value="normal" selected>普通</option>
+            <option value="hard">困難</option>
           </select>
-          <button id="botBtn" class="btn-gold">▶</button>
+          <button id="botBtn" class="btn-gold">開始對決</button>
         </div>
 
         <div class="mode-card">
-          <div class="tag">P2P</div>
-          <button id="createRoomBtn" class="btn-gold">+</button>
+          <h3>線上雙人</h3>
+          <button id="createRoomBtn" class="btn-gold">建立房間</button>
           <div class="row">
-            <input id="joinInput" type="text" placeholder="ID" />
-            <button id="joinBtn" class="btn-dark">→</button>
+            <input id="joinInput" type="text" placeholder="輸入房號" />
+            <button id="joinBtn" class="btn-dark">加入</button>
           </div>
           <div id="netStatus" style="font-size:0.82rem; color:#fde68a;"></div>
         </div>
@@ -344,19 +349,20 @@
     </section>
 
     <section id="waiting" class="panel hidden" style="text-align:center;">
+      <p style="color:#d6d3d1;">把房號傳給朋友：</p>
       <div class="row" style="justify-content:center; margin:12px 0;">
         <span id="roomCode" class="room-code">...</span>
-        <button id="copyBtn" class="btn-gold">⧉</button>
+        <button id="copyBtn" class="btn-gold">複製</button>
       </div>
-      <p id="waitText" style="font-size:0.9rem; color:#fde68a;"></p>
+      <p id="waitText" style="font-size:0.9rem; color:#fde68a;">等待對手加入...</p>
     </section>
 
     <section id="game" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
       <div class="hud">
-        <div class="stat"><div class="label" id="p1Label">P1</div><div class="val" id="p1Score">0</div></div>
-        <div class="stat" id="p2Box"><div class="label" id="p2Label">P2</div><div class="val" id="p2Score">0</div></div>
-        <div class="stat"><div class="label">#</div><div class="val" id="roundVal">1 / 20</div></div>
-        <div class="stat"><div class="label" id="extraLabel">⚡</div><div class="val" id="extraVal">0</div></div>
+        <div class="stat"><div class="label" id="p1Label">你</div><div class="val" id="p1Score">0</div></div>
+        <div class="stat" id="p2Box"><div class="label" id="p2Label">對手</div><div class="val" id="p2Score">0</div></div>
+        <div class="stat"><div class="label">回合</div><div class="val" id="roundVal">1 / 20</div></div>
+        <div class="stat"><div class="label" id="extraLabel">連勝</div><div class="val" id="extraVal">0</div></div>
       </div>
 
       <div class="table-scene">
@@ -376,11 +382,11 @@
               <div class="deck-layer"></div>
               <div class="deck-layer"></div>
             </div>
-            <div id="deckCount" class="deck-count">20</div>
+            <div id="deckCount" class="deck-count">剩餘 20 張</div>
           </div>
         </div>
 
-        <div id="banner" class="banner"></div>
+        <div id="banner" class="banner">準備翻牌...</div>
 
         <div class="wood-stage-wrap">
           <canvas id="threeCanvas"></canvas>
@@ -388,8 +394,8 @@
         </div>
 
         <div id="endBar" class="hidden row">
-          <button id="againBtn" class="btn-green">↻</button>
-          <button id="endHomeBtn" class="btn-dark">⌂</button>
+          <button id="againBtn" class="btn-green">再玩一局</button>
+          <button id="endHomeBtn" class="btn-dark">返回大廳</button>
         </div>
       </div>
     </section>
@@ -397,19 +403,19 @@
 
   <script>
     const PALETTE = {
-      white: { name: "W", hex: 0xf1f5f9, css: "#f1f5f9", rough: 0.22, metal: 0.05 },
-      red:   { name: "R", hex: 0xdc2626, css: "#dc2626", rough: 0.36, metal: 0.04 },
-      blue:  { name: "B", hex: 0x2563eb, css: "#2563eb", rough: 0.36, metal: 0.04 },
-      green: { name: "G", hex: 0x16a34a, css: "#16a34a", rough: 0.32, metal: 0.06 },
-      gray:  { name: "M", hex: 0x6b7280, css: "#6b7280", rough: 0.34, metal: 0.08 }
+      white: { name: "白", hex: 0xf1f5f9, css: "#f1f5f9", rough: 0.22, metal: 0.05 },
+      red:   { name: "紅", hex: 0xdc2626, css: "#dc2626", rough: 0.36, metal: 0.04 },
+      blue:  { name: "藍", hex: 0x2563eb, css: "#2563eb", rough: 0.36, metal: 0.04 },
+      green: { name: "綠", hex: 0x16a34a, css: "#16a34a", rough: 0.32, metal: 0.06 },
+      gray:  { name: "灰", hex: 0x6b7280, css: "#6b7280", rough: 0.34, metal: 0.08 }
     };
 
     const PIECES = [
-      { id: "ghost",  key: "1", name: "G", color: "white" },
-      { id: "chair",  key: "2", name: "C", color: "red" },
-      { id: "book",   key: "3", name: "K", color: "blue" },
-      { id: "bottle", key: "4", name: "P", color: "green" },
-      { id: "mouse",  key: "5", name: "M", color: "gray" }
+      { id: "ghost",  key: "1", name: "幽靈", color: "white" },
+      { id: "chair",  key: "2", name: "椅子", color: "red" },
+      { id: "book",   key: "3", name: "書本", color: "blue" },
+      { id: "bottle", key: "4", name: "瓶子", color: "green" },
+      { id: "mouse",  key: "5", name: "老鼠", color: "gray" }
     ];
     const COLOR_KEYS = Object.keys(PALETTE);
     const TOTAL_ROUNDS = 20;
@@ -440,10 +446,8 @@
       const canvas = document.getElementById("threeCanvas");
       scene = new THREE.Scene();
       const w = canvas.clientWidth || 880;
-      const h = canvas.clientHeight || 230;
+      const h = canvas.clientHeight || 260;
       camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
-      camera.position.set(0, 4.6, 9.8);
-      camera.lookAt(0, 0.4, 0);
 
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -462,7 +466,7 @@
       scene.add(rim);
 
       const plane = new THREE.Mesh(
-        new THREE.PlaneGeometry(18, 8),
+        new THREE.PlaneGeometry(20, 8),
         new THREE.ShadowMaterial({ opacity: 0.35 })
       );
       plane.rotation.x = -Math.PI / 2;
@@ -470,7 +474,7 @@
       plane.receiveShadow = true;
       scene.add(plane);
 
-      const spacing = 2.55;
+      const spacing = 2.35;
       PIECES.forEach((p, idx) => {
         const pal = PALETTE[p.color];
         const mat = new THREE.MeshStandardMaterial({
@@ -531,6 +535,8 @@
         pieceLift[p.id] = 0;
       });
 
+      resizeThree();
+
       function animate() {
         requestAnimationFrame(animate);
         PIECES.forEach(p => {
@@ -545,12 +551,22 @@
       animate();
     }
 
+    // Automatically fit all 5 3D pieces on both desktop and narrow mobile screens
     function resizeThree() {
       if (!renderer || !camera) return;
       const canvas = document.getElementById("threeCanvas");
       const w = canvas.clientWidth || 880;
-      const h = canvas.clientHeight || 230;
-      camera.aspect = w / h;
+      const h = canvas.clientHeight || 260;
+      const aspect = w / h;
+      camera.aspect = aspect;
+
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const halfSpanX = 6.2; // Total half-width needed to show all 5 pieces with padding
+      const distForWidth = halfSpanX / (Math.tan(vFov / 2) * aspect);
+      const camZ = Math.max(9.8, distForWidth);
+      camera.position.set(0, 4.4, camZ);
+      camera.lookAt(0, 0.2, 0);
+
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     }
@@ -709,7 +725,7 @@
     PIECES.forEach(p => {
       const b = document.createElement("button");
       b.className = "piece-hit"; b.dataset.id = p.id;
-      b.innerHTML = `<span class="piece-key">${p.key}</span>`;
+      b.innerHTML = `<span class="piece-name">${p.name}</span><span class="piece-key">${p.key}</span>`;
       b.addEventListener("click", () => guess(p.id));
       piecesOverlay.appendChild(b);
     });
@@ -725,16 +741,16 @@
     function updateHud() {
       document.getElementById("p1Score").textContent = p1;
       document.getElementById("p2Score").textContent = p2;
-      document.getElementById("deckCount").textContent = Math.max(0, TOTAL_ROUNDS - round + 1);
+      document.getElementById("deckCount").textContent = `剩餘 ${Math.max(0, TOTAL_ROUNDS - round + 1)} 張`;
       document.getElementById("p2Box").classList.toggle("hidden", mode === "practice");
       if (mode === "practice") {
-        document.getElementById("roundVal").textContent = `${round}`;
-        document.getElementById("extraLabel").textContent = "🔥";
+        document.getElementById("roundVal").textContent = `第 ${round} 張`;
+        document.getElementById("extraLabel").textContent = "連勝";
         document.getElementById("extraVal").textContent = streak;
       } else {
-        document.getElementById("roundVal").textContent = `${Math.min(round, TOTAL_ROUNDS)}/${TOTAL_ROUNDS}`;
-        document.getElementById("extraLabel").textContent = "%";
-        document.getElementById("extraVal").textContent = `${answered ? Math.round(right / answered * 100) : 0}`;
+        document.getElementById("roundVal").textContent = `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+        document.getElementById("extraLabel").textContent = "正確率";
+        document.getElementById("extraVal").textContent = `${answered ? Math.round(right / answered * 100) : 0}%`;
       }
     }
 
@@ -744,10 +760,10 @@
       drawMatchingCard(card);
       flipCard.classList.remove("is-flipped", "is-drawing", "is-whoosh");
       void flipCard.offsetWidth; flipCard.classList.add("is-drawing");
-      playFlipSound(); banner.className = "banner"; banner.textContent = "•••";
+      playFlipSound(); banner.className = "banner"; banner.textContent = "翻牌中...";
       flipTimer = setTimeout(() => {
         flipCard.classList.add("is-flipped"); playFlipSound();
-        setTimeout(() => { locked = false; banner.textContent = "!"; if (onReady) onReady(); }, 380);
+        setTimeout(() => { locked = false; banner.textContent = "快搶正確物品！"; if (onReady) onReady(); }, 380);
       }, 240);
     }
 
@@ -760,7 +776,7 @@
         locked = true; p2++; playWhooshTriple(); pieceLift[card.answer] = 1.15;
         document.querySelector(`.piece-hit[data-id="${card.answer}"]`)?.classList.add("win", "grabbed");
         playTone(220, 0.16, "sawtooth");
-        banner.className = "banner bad"; banner.textContent = `P2 → ${card.label}`;
+        banner.className = "banner bad"; banner.textContent = `對手搶先：${card.label}`;
         updateHud(); setTimeout(nextLocal, 1200);
       }, a + Math.random() * (b - a));
     }
@@ -772,7 +788,7 @@
       if (mode === "bot" && round > TOTAL_ROUNDS) {
         locked = true; endBar.classList.remove("hidden");
         banner.className = p1 >= p2 ? "banner good" : "banner bad";
-        banner.textContent = `${p1} : ${p2}`; updateHud(); return;
+        banner.textContent = `結束！${p1} : ${p2}`; updateHud(); return;
       }
       updateHud(); flipToCard(generateCard(), () => { if (mode === "bot") scheduleBot(); });
     }
@@ -788,13 +804,13 @@
       if (id === card.answer) {
         locked = true; clearTimeout(botTimer); right++; p1++; streak++;
         setTimeout(() => playTone(660, 0.13, "sine"), 140);
-        btn?.classList.add("win"); banner.className = "banner good"; banner.textContent = `✓ ${card.label}`;
+        btn?.classList.add("win"); banner.className = "banner good"; banner.textContent = `答對！${card.label}`;
         updateHud(); setTimeout(nextLocal, 1000);
       } else {
         streak = 0; setTimeout(() => playTone(210, 0.16, "sawtooth"), 140);
         btn?.classList.add("lose");
-        if (mode === "practice") { banner.className = "banner bad"; banner.textContent = "✕"; }
-        else { p1 = Math.max(0, p1 - 1); banner.className = "banner bad"; banner.textContent = "-1"; }
+        if (mode === "practice") { banner.className = "banner bad"; banner.textContent = "抓錯了！再試一次"; }
+        else { p1 = Math.max(0, p1 - 1); banner.className = "banner bad"; banner.textContent = "抓錯 -1 分"; }
         updateHud();
       }
     }
@@ -809,8 +825,8 @@
         const win = who === "host"; pieceLift[card.answer] = 1.15;
         setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140);
         document.querySelector(`.piece-hit[data-id="${card.answer}"]`)?.classList.add("win");
-        banner.className = win ? "banner good" : "banner bad"; banner.textContent = `${win ? "✓" : "✕"} ${card.label}`; updateHud();
-        setTimeout(() => { round++; if (round > TOTAL_ROUNDS) { conn.send({ type: "end", p1, p2 }); endBar.classList.remove("hidden"); banner.textContent = `${p1} : ${p2}`; } else hostSendRound(); }, 1200);
+        banner.className = win ? "banner good" : "banner bad"; banner.textContent = `${win ? "答對！" : "對手搶先："} ${card.label}`; updateHud();
+        setTimeout(() => { round++; if (round > TOTAL_ROUNDS) { conn.send({ type: "end", p1, p2 }); endBar.classList.remove("hidden"); banner.textContent = `結束！${p1} : ${p2}`; } else hostSendRound(); }, 1200);
       } else {
         if (who === "host") { p1 = Math.max(0, p1 - 1); answered++; setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); } else p2 = Math.max(0, p2 - 1);
         conn.send({ type: "wrong", who, id, p1, p2 }); updateHud();
@@ -820,17 +836,17 @@
       conn = c;
       conn.on("data", d => {
         if (d.type === "round") { mode = "online"; show("game"); round = d.round; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); flipToCard(d.card); }
-        else if (d.type === "result") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; const win = (isHost && d.winner === "host") || (!isHost && d.winner === "guest"); playWhooshTriple(); pieceLift[d.answer] = 1.15; setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.answer}"]`)?.classList.add("win"); banner.className = win ? "banner good" : "banner bad"; banner.textContent = `${win ? "✓" : "✕"} ${d.label}`; updateHud(); }
-        else if (d.type === "wrong") { p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); if ((isHost && d.who === "host") || (!isHost && d.who === "guest")) { setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.id}"]`)?.classList.add("lose"); banner.className = "banner bad"; banner.textContent = "-1"; } }
-        else if (d.type === "end") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; endBar.classList.remove("hidden"); banner.textContent = `${p1} : ${p2}`; updateHud(); }
+        else if (d.type === "result") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; const win = (isHost && d.winner === "host") || (!isHost && d.winner === "guest"); playWhooshTriple(); pieceLift[d.answer] = 1.15; setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.answer}"]`)?.classList.add("win"); banner.className = win ? "banner good" : "banner bad"; banner.textContent = `${win ? "答對！" : "對手搶先："} ${d.label}`; updateHud(); }
+        else if (d.type === "wrong") { p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); if ((isHost && d.who === "host") || (!isHost && d.who === "guest")) { setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.id}"]`)?.classList.add("lose"); banner.className = "banner bad"; banner.textContent = "抓錯 -1 分"; } }
+        else if (d.type === "end") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; endBar.classList.remove("hidden"); banner.textContent = `結束！${p1} : ${p2}`; updateHud(); }
         else if (d.type === "guess" && isHost) hostJudge("guest", d.id);
       });
     }
 
-    document.getElementById("practiceBtn").onclick = () => { ensureAudio(); mode = "practice"; resetGame(); show("game"); updateHud(); flipToCard(generateCard()); };
-    document.getElementById("botBtn").onclick = () => { ensureAudio(); mode = "bot"; resetGame(); show("game"); updateHud(); flipToCard(generateCard(), scheduleBot); };
+    document.getElementById("practiceBtn").onclick = () => { ensureAudio(); mode = "practice"; resetGame(); document.getElementById("p1Label").textContent = "得分"; show("game"); updateHud(); flipToCard(generateCard()); };
+    document.getElementById("botBtn").onclick = () => { ensureAudio(); mode = "bot"; resetGame(); document.getElementById("p1Label").textContent = "你"; document.getElementById("p2Label").textContent = "機器人"; show("game"); updateHud(); flipToCard(generateCard(), scheduleBot); };
     document.getElementById("createRoomBtn").onclick = () => { ensureAudio(); cleanupPeer(); isHost = true; show("waiting"); document.getElementById("roomCode").textContent = "..."; peer = new Peer(); peer.on("open", id => { document.getElementById("roomCode").textContent = id; }); peer.on("connection", c => { bindConn(c); c.on("open", () => { resetGame(); mode = "online"; show("game"); hostSendRound(); }); }); };
-    document.getElementById("joinBtn").onclick = () => { ensureAudio(); const id = document.getElementById("joinInput").value.trim(); if (!id) return; cleanupPeer(); isHost = false; document.getElementById("netStatus").textContent = "..."; peer = new Peer(); peer.on("open", () => { bindConn(peer.connect(id)); }); };
+    document.getElementById("joinBtn").onclick = () => { ensureAudio(); const id = document.getElementById("joinInput").value.trim(); if (!id) return; cleanupPeer(); isHost = false; document.getElementById("netStatus").textContent = "連線中..."; peer = new Peer(); peer.on("open", () => { bindConn(peer.connect(id)); }); };
     document.getElementById("copyBtn").onclick = () => navigator.clipboard.writeText(document.getElementById("roomCode").textContent);
     document.getElementById("soundBtn").onclick = e => { soundOn = !soundOn; e.target.textContent = soundOn ? "🔊" : "🔇"; if (soundOn) { ensureAudio(); playFlipSound(); } };
     const goHome = () => { clearTimeout(botTimer); clearTimeout(flipTimer); cleanupPeer(); mode = null; show("lobby"); };
