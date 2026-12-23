@@ -135,7 +135,23 @@
       color: #fff;
       font-size: 0.92rem;
     }
-    .row { display: flex; gap: 8px; align-items: center; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .player-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .player-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      font-size: 0.85rem;
+      color: #fef3c7;
+    }
 
     .hud {
       display: grid;
@@ -149,6 +165,7 @@
       padding: 8px 6px;
       text-align: center;
     }
+    .stat.lead { border-color: rgba(74, 222, 128, 0.65); }
     .stat .label { font-size: 0.72rem; color: #d6d3d1; }
     .stat .val { font-size: 1.2rem; font-weight: 900; color: var(--gold-soft); margin-top: 2px; }
 
@@ -295,8 +312,9 @@
     .hidden { display: none !important; }
     .room-code {
       font-family: monospace;
-      font-size: 1.05rem;
-      padding: 8px 14px;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      padding: 8px 16px;
       border-radius: 10px;
       background: #120c08;
       border: 1px dashed #38bdf8;
@@ -336,10 +354,10 @@
         </div>
 
         <div class="mode-card">
-          <h3>線上雙人</h3>
-          <button id="createRoomBtn" class="btn-gold">建立房間</button>
+          <h3>多人連線（2～4 人）</h3>
+          <button id="createRoomBtn" class="btn-gold">建立房間（6碼）</button>
           <div class="row">
-            <input id="joinInput" type="text" placeholder="輸入房號" />
+            <input id="joinInput" type="text" maxlength="6" placeholder="輸入 6 碼房號" />
             <button id="joinBtn" class="btn-dark">加入</button>
           </div>
           <div id="netStatus" style="font-size:0.82rem; color:#fde68a;"></div>
@@ -348,23 +366,20 @@
     </section>
 
     <section id="waiting" class="panel hidden" style="text-align:center;">
-      <p style="color:#d6d3d1;">把房號傳給朋友：</p>
+      <p style="color:#d6d3d1;">把 6 碼房號傳給朋友（最少 2 人、最多 4 人）：</p>
       <div class="row" style="justify-content:center; margin:12px 0;">
         <span id="roomCode" class="room-code">...</span>
         <button id="copyBtn" class="btn-gold">複製</button>
       </div>
-      <p id="waitText" style="font-size:0.9rem; color:#fde68a;">等待對手加入...</p>
+      <div id="playerChips" class="player-list"></div>
+      <p id="waitText" style="font-size:0.9rem; color:#fde68a;">等待玩家加入...</p>
+      <div class="row" style="justify-content:center; margin-top:14px;">
+        <button id="startRoomBtn" class="btn-green hidden" disabled>開始對戰（需至少 2 人）</button>
+      </div>
     </section>
 
     <section id="game" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-      <div class="hud">
-        <div class="stat"><div class="label" id="p1Label">你</div><div class="val" id="p1Score">0</div></div>
-        <div class="stat" id="p2Box"><div class="label" id="p2Label">對手</div><div class="val" id="p2Score">0</div></div>
-        <div class="stat"><div class="label">回合</div><div class="val" id="roundVal">1 / 20</div></div>
-        <div class="stat"><div class="label" id="extraLabel">連勝</div><div class="val" id="extraVal">0</div></div>
-        <div class="stat"><div class="label">平均秒數</div><div class="val" id="avgVal">-</div></div>
-        <div class="stat"><div class="label">正確率</div><div class="val" id="accVal">0%</div></div>
-      </div>
+      <div id="hud" class="hud"></div>
 
       <div class="table-scene">
         <div class="top-stage">
@@ -420,6 +435,15 @@
     ];
     const COLOR_KEYS = Object.keys(PALETTE);
     const TOTAL_ROUNDS = 20;
+    const MAX_PLAYERS = 4;
+    const ROOM_PREFIX = "GB4P-";
+
+    function makeShortCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
 
     function makeWoodTexture(baseCss) {
       const c = document.createElement("canvas");
@@ -747,11 +771,18 @@
 
     let mode = null, card = null, round = 1, p1 = 0, p2 = 0, streak = 0, answered = 0, right = 0;
     let totalRt = 0, bestRt = null, openAt = 0;
-    let locked = true, botTimer = null, flipTimer = null, peer = null, conn = null, isHost = false;
+    let locked = true, botTimer = null, flipTimer = null;
+
+    // 2~4 人連線狀態
+    let peer = null, isHost = false, myId = "host", roomCode = "";
+    let hostConns = []; // Host 維護所有連線 { peerId, name, conn }
+    let guestConn = null; // Guest 連到 Host
+    let players = []; // [{ id, name, score }]
 
     const lobby = document.getElementById("lobby"), waiting = document.getElementById("waiting"), game = document.getElementById("game");
     const homeBtn = document.getElementById("homeBtn"), flipCard = document.getElementById("flipCard"), banner = document.getElementById("banner");
     const piecesOverlay = document.getElementById("piecesOverlay"), endBar = document.getElementById("endBar");
+    const hud = document.getElementById("hud");
 
     PIECES.forEach(p => {
       const b = document.createElement("button");
@@ -769,22 +800,60 @@
       if (view === "game") { if (!renderer) initThree(); resizeThree(); }
     }
 
-    function updateHud() {
-      document.getElementById("p1Score").textContent = p1;
-      document.getElementById("p2Score").textContent = p2;
-      document.getElementById("deckCount").textContent = `剩餘 ${Math.max(0, TOTAL_ROUNDS - round + 1)} 張`;
-      document.getElementById("p2Box").classList.toggle("hidden", mode === "practice");
-      if (mode === "practice") {
-        document.getElementById("roundVal").textContent = `第 ${round} 張`;
-        document.getElementById("extraLabel").textContent = "連勝";
-        document.getElementById("extraVal").textContent = streak;
-      } else {
-        document.getElementById("roundVal").textContent = `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
-        document.getElementById("extraLabel").textContent = "連勝";
-        document.getElementById("extraVal").textContent = streak;
+    function renderWaitingPlayers() {
+      const wrap = document.getElementById("playerChips");
+      wrap.innerHTML = "";
+      players.forEach(pl => {
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+        chip.textContent = `${pl.name}${pl.id === myId ? "（你）" : ""}`;
+        wrap.appendChild(chip);
+      });
+      const startBtn = document.getElementById("startRoomBtn");
+      startBtn.classList.toggle("hidden", !isHost);
+      if (isHost) {
+        startBtn.disabled = players.length < 2;
+        startBtn.textContent = players.length < 2
+          ? `開始對戰（目前 ${players.length}/4 人，需至少 2 人）`
+          : `開始對戰（${players.length}/4 人）`;
       }
-      document.getElementById("avgVal").textContent = right > 0 ? `${(totalRt / right).toFixed(2)}s` : "-";
-      document.getElementById("accVal").textContent = `${answered > 0 ? Math.round(right / answered * 100) : 0}%`;
+      document.getElementById("waitText").textContent =
+        `已加入 ${players.length} / ${MAX_PLAYERS} 人`;
+    }
+
+    function updateHud() {
+      document.getElementById("deckCount").textContent = `剩餘 ${Math.max(0, TOTAL_ROUNDS - round + 1)} 張`;
+      hud.innerHTML = "";
+
+      const addStat = (label, val, extraClass = "") => {
+        const d = document.createElement("div");
+        d.className = `stat ${extraClass}`;
+        d.innerHTML = `<div class="label">${label}</div><div class="val">${val}</div>`;
+        hud.appendChild(d);
+      };
+
+      if (mode === "online") {
+        const maxScore = Math.max(...players.map(x => x.score), 0);
+        players.forEach(pl => {
+          const title = pl.id === myId ? `${pl.name}（你）` : pl.name;
+          addStat(title, pl.score, pl.score === maxScore && maxScore > 0 ? "lead" : "");
+        });
+        addStat("回合", `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`);
+        addStat("平均秒數", right > 0 ? `${(totalRt / right).toFixed(2)}s` : "-");
+      } else if (mode === "bot") {
+        addStat("你", p1, p1 >= p2 ? "lead" : "");
+        addStat("機器人", p2, p2 > p1 ? "lead" : "");
+        addStat("回合", `${Math.min(round, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`);
+        addStat("連勝", streak);
+        addStat("平均秒數", right > 0 ? `${(totalRt / right).toFixed(2)}s` : "-");
+        addStat("正確率", `${answered > 0 ? Math.round(right / answered * 100) : 0}%`);
+      } else {
+        addStat("得分", p1);
+        addStat("回合", `第 ${round} 張`);
+        addStat("連勝", streak);
+        addStat("平均秒數", right > 0 ? `${(totalRt / right).toFixed(2)}s` : "-");
+        addStat("正確率", `${answered > 0 ? Math.round(right / answered * 100) : 0}%`);
+      }
     }
 
     function flipToCard(nextCard, onReady) {
@@ -827,6 +896,7 @@
     function resetGame() {
       clearTimeout(botTimer); clearTimeout(flipTimer);
       round = 1; p1 = 0; p2 = 0; streak = 0; answered = 0; right = 0; totalRt = 0; bestRt = null;
+      players.forEach(pl => pl.score = 0);
       endBar.classList.add("hidden");
     }
 
@@ -848,7 +918,13 @@
       const btn = document.querySelector(`.piece-hit[data-id="${id}"]`);
       btn?.classList.add("grabbed");
       flipCard.classList.remove("is-whoosh"); void flipCard.offsetWidth; flipCard.classList.add("is-whoosh");
-      if (mode === "online") { isHost ? hostJudge("host", id, rt) : conn?.open && conn.send({ type: "guess", id, rt }); return; }
+
+      if (mode === "online") {
+        if (isHost) hostJudge(myId, id, rt);
+        else if (guestConn?.open) guestConn.send({ type: "guess", id, rt });
+        return;
+      }
+
       answered++;
       if (id === card.answer) {
         locked = true; clearTimeout(botTimer); right++; streak++;
@@ -869,57 +945,248 @@
       }
     }
 
-    function cleanupPeer() { try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} conn = null; peer = null; }
-    function hostSendRound() { const next = generateCard(); conn.send({ type: "round", round, card: next, p1, p2 }); updateHud(); flipToCard(next); }
-    function hostJudge(who, id, rt = 1.5) {
-      if (locked) return;
-      if (id === card.answer) {
-        locked = true;
-        const gained = 2 + (rt <= 1.2 ? 1 : 0);
-        if (who === "host") { p1 += gained; right++; answered++; streak++; totalRt += rt; bestRt = bestRt === null ? rt : Math.min(bestRt, rt); }
-        else { p2 += gained; streak = 0; }
-        conn.send({ type: "result", winner: who, p1, p2, gained, rt, label: card.label, answer: card.answer });
-        const win = who === "host"; pieceLift[card.answer] = 1.15;
-        setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140);
-        document.querySelector(`.piece-hit[data-id="${card.answer}"]`)?.classList.add("win");
-        banner.className = win ? "banner good" : "banner bad";
-        banner.textContent = `${win ? "答對" : "對手搶先"}（${rt.toFixed(2)}s, +${gained}）：${card.label}`; updateHud();
-        setTimeout(() => { round++; if (round > TOTAL_ROUNDS) { conn.send({ type: "end", p1, p2 }); endBar.classList.remove("hidden"); banner.textContent = `結束！${p1} : ${p2}`; } else hostSendRound(); }, 1200);
-      } else {
-        if (who === "host") { p1 = Math.max(0, p1 - 1); answered++; streak = 0; setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); }
-        else p2 = Math.max(0, p2 - 1);
-        conn.send({ type: "wrong", who, id, p1, p2 }); updateHud();
-      }
-    }
-    function bindConn(c) {
-      conn = c;
-      conn.on("data", d => {
-        if (d.type === "round") { mode = "online"; show("game"); round = d.round; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); flipToCard(d.card); }
-        else if (d.type === "result") {
-          locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1;
-          const win = (isHost && d.winner === "host") || (!isHost && d.winner === "guest");
-          if (win) { right++; answered++; streak++; totalRt += d.rt; bestRt = bestRt === null ? d.rt : Math.min(bestRt, d.rt); } else streak = 0;
-          playWhooshTriple(); pieceLift[d.answer] = 1.15;
-          setTimeout(() => playTone(win ? 660 : 210, 0.14, win ? "sine" : "sawtooth"), 140);
-          document.querySelector(`.piece-hit[data-id="${d.answer}"]`)?.classList.add("win");
-          banner.className = win ? "banner good" : "banner bad";
-          banner.textContent = `${win ? "答對" : "對手搶先"}（${d.rt.toFixed(2)}s, +${d.gained}）：${d.label}`; updateHud();
-        }
-        else if (d.type === "wrong") { p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; updateHud(); if ((isHost && d.who === "host") || (!isHost && d.who === "guest")) { setTimeout(() => playTone(210, 0.15, "sawtooth"), 140); document.querySelector(`.piece-hit[data-id="${d.id}"]`)?.classList.add("lose"); banner.className = "banner bad"; banner.textContent = "抓錯 -1 分"; } }
-        else if (d.type === "end") { locked = true; p1 = isHost ? d.p1 : d.p2; p2 = isHost ? d.p2 : d.p1; endBar.classList.remove("hidden"); banner.textContent = `結束！${p1} : ${p2}`; updateHud(); }
-        else if (d.type === "guess" && isHost) hostJudge("guest", d.id, d.rt);
+    function broadcast(payload) {
+      hostConns.forEach(hc => {
+        if (hc.conn?.open) hc.conn.send(payload);
       });
     }
 
-    document.getElementById("practiceBtn").onclick = () => { ensureAudio(); mode = "practice"; resetGame(); document.getElementById("p1Label").textContent = "得分"; show("game"); updateHud(); flipToCard(generateCard()); };
-    document.getElementById("botBtn").onclick = () => { ensureAudio(); mode = "bot"; resetGame(); document.getElementById("p1Label").textContent = "你"; document.getElementById("p2Label").textContent = "機器人"; show("game"); updateHud(); flipToCard(generateCard(), scheduleBot); };
-    document.getElementById("createRoomBtn").onclick = () => { ensureAudio(); cleanupPeer(); isHost = true; show("waiting"); document.getElementById("roomCode").textContent = "..."; peer = new Peer(); peer.on("open", id => { document.getElementById("roomCode").textContent = id; }); peer.on("connection", c => { bindConn(c); c.on("open", () => { resetGame(); mode = "online"; show("game"); hostSendRound(); }); }); };
-    document.getElementById("joinBtn").onclick = () => { ensureAudio(); const id = document.getElementById("joinInput").value.trim(); if (!id) return; cleanupPeer(); isHost = false; document.getElementById("netStatus").textContent = "連線中..."; peer = new Peer(); peer.on("open", () => { bindConn(peer.connect(id)); }); };
-    document.getElementById("copyBtn").onclick = () => navigator.clipboard.writeText(document.getElementById("roomCode").textContent);
+    function cleanupPeer() {
+      hostConns.forEach(hc => { try { hc.conn?.close(); } catch {} });
+      hostConns = [];
+      try { guestConn?.close(); } catch {}
+      try { peer?.destroy(); } catch {}
+      guestConn = null; peer = null; players = []; roomCode = "";
+    }
+
+    function hostSendRound() {
+      const next = generateCard();
+      const payload = { type: "round", round, card: next, players };
+      broadcast(payload);
+      mode = "online"; show("game"); updateHud(); flipToCard(next);
+    }
+
+    function hostJudge(actorId, id, rt = 1.5) {
+      if (locked) return;
+      const actor = players.find(pl => pl.id === actorId);
+      if (!actor) return;
+
+      if (id === card.answer) {
+        locked = true;
+        const gained = 2 + (rt <= 1.2 ? 1 : 0);
+        actor.score += gained;
+        if (actorId === myId) {
+          right++; answered++; streak++;
+          totalRt += rt; bestRt = bestRt === null ? rt : Math.min(bestRt, rt);
+        }
+        const payload = {
+          type: "result",
+          winnerId: actorId,
+          winnerName: actor.name,
+          players,
+          gained,
+          rt,
+          label: card.label,
+          answer: card.answer
+        };
+        broadcast(payload);
+        applyOnlineResult(payload);
+        setTimeout(() => {
+          round++;
+          if (round > TOTAL_ROUNDS) {
+            const endPayload = { type: "end", players };
+            broadcast(endPayload);
+            applyOnlineEnd(endPayload);
+          } else {
+            hostSendRound();
+          }
+        }, 1200);
+      } else {
+        actor.score = Math.max(0, actor.score - 1);
+        if (actorId === myId) { answered++; streak = 0; }
+        const wrongPayload = { type: "wrong", actorId, actorName: actor.name, id, players };
+        broadcast(wrongPayload);
+        applyOnlineWrong(wrongPayload);
+      }
+    }
+
+    function applyOnlineResult(d) {
+      locked = true;
+      players = d.players;
+      const isMe = d.winnerId === myId;
+      playWhooshTriple(); pieceLift[d.answer] = 1.15;
+      setTimeout(() => playTone(isMe ? 660 : 210, 0.14, isMe ? "sine" : "sawtooth"), 140);
+      document.querySelector(`.piece-hit[data-id="${d.answer}"]`)?.classList.add("win");
+      banner.className = isMe ? "banner good" : "banner bad";
+      banner.textContent = `${isMe ? "你搶答成功" : `${d.winnerName} 搶先`}（${d.rt.toFixed(2)}s, +${d.gained}）：${d.label}`;
+      updateHud();
+    }
+
+    function applyOnlineWrong(d) {
+      players = d.players;
+      updateHud();
+      if (d.actorId === myId) {
+        setTimeout(() => playTone(210, 0.15, "sawtooth"), 140);
+        document.querySelector(`.piece-hit[data-id="${d.id}"]`)?.classList.add("lose");
+        banner.className = "banner bad";
+        banner.textContent = "抓錯 -1 分";
+      }
+    }
+
+    function applyOnlineEnd(d) {
+      locked = true;
+      players = d.players;
+      endBar.classList.remove("hidden");
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      const top = sorted[0];
+      banner.className = top?.id === myId ? "banner good" : "banner bad";
+      banner.textContent = `結束！冠軍：${top?.name ?? ""}（${top?.score ?? 0} 分）`;
+      updateHud();
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        const orig = btn.textContent;
+        btn.textContent = "已複製 ✓";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("createRoomBtn").onclick = () => {
+      ensureAudio();
+      cleanupPeer();
+      isHost = true;
+      myId = "host";
+      roomCode = makeShortCode();
+      players = [{ id: "host", name: "房主", score: 0 }];
+      document.getElementById("roomCode").textContent = roomCode;
+      renderWaitingPlayers();
+      show("waiting");
+
+      peer = new Peer(ROOM_PREFIX + roomCode);
+      peer.on("error", err => {
+        document.getElementById("waitText").textContent = `建房失敗：${err.type || "請重試"}`;
+      });
+      peer.on("connection", c => {
+        if (players.length >= MAX_PLAYERS) {
+          c.on("open", () => { c.send({ type: "full" }); setTimeout(() => c.close(), 300); });
+          return;
+        }
+        const guestIndex = players.length + 1;
+        const guestId = `p${guestIndex}_${Math.random().toString(36).slice(2, 6)}`;
+        const guestName = `玩家 ${guestIndex}`;
+        hostConns.push({ peerId: guestId, name: guestName, conn: c });
+        players.push({ id: guestId, name: guestName, score: 0 });
+
+        c.on("open", () => {
+          c.send({ type: "welcome", myId: guestId, roomCode, players });
+          broadcast({ type: "lobby", players });
+          renderWaitingPlayers();
+        });
+        c.on("data", d => {
+          if (d.type === "guess") hostJudge(guestId, d.id, d.rt);
+        });
+        c.on("close", () => {
+          hostConns = hostConns.filter(x => x.conn !== c);
+          players = players.filter(pl => pl.id !== guestId);
+          broadcast({ type: "lobby", players });
+          if (!game.classList.contains("hidden")) updateHud();
+          else renderWaitingPlayers();
+        });
+      });
+    };
+
+    document.getElementById("startRoomBtn").onclick = () => {
+      if (!isHost || players.length < 2) return;
+      resetGame();
+      mode = "online";
+      hostSendRound();
+    };
+
+    document.getElementById("joinBtn").onclick = () => {
+      ensureAudio();
+      const raw = document.getElementById("joinInput").value.trim().toUpperCase();
+      if (raw.length < 4) {
+        document.getElementById("netStatus").textContent = "請輸入正確的房號";
+        return;
+      }
+      cleanupPeer();
+      isHost = false;
+      roomCode = raw;
+      document.getElementById("netStatus").textContent = "連線中...";
+      peer = new Peer();
+      peer.on("error", err => {
+        document.getElementById("netStatus").textContent = `連線失敗：${err.type || "找不到房間"}`;
+      });
+      peer.on("open", () => {
+        guestConn = peer.connect(ROOM_PREFIX + raw);
+        guestConn.on("error", () => {
+          document.getElementById("netStatus").textContent = "無法連上房間";
+        });
+        guestConn.on("data", d => {
+          if (d.type === "full") {
+            document.getElementById("netStatus").textContent = "房間已滿（最多 4 人）";
+            cleanupPeer();
+          } else if (d.type === "welcome") {
+            myId = d.myId;
+            players = d.players;
+            document.getElementById("roomCode").textContent = d.roomCode;
+            document.getElementById("netStatus").textContent = "";
+            renderWaitingPlayers();
+            show("waiting");
+          } else if (d.type === "lobby") {
+            players = d.players;
+            renderWaitingPlayers();
+          } else if (d.type === "round") {
+            mode = "online";
+            round = d.round;
+            players = d.players;
+            show("game");
+            updateHud();
+            flipToCard(d.card);
+          } else if (d.type === "result") {
+            applyOnlineResult(d);
+          } else if (d.type === "wrong") {
+            applyOnlineWrong(d);
+          } else if (d.type === "end") {
+            applyOnlineEnd(d);
+          }
+        });
+      });
+    };
+
+    document.getElementById("copyBtn").onclick = e => {
+      const code = document.getElementById("roomCode").textContent.trim();
+      if (!code || code === "...") return;
+      copyText(code, e.target);
+    };
+
+    document.getElementById("practiceBtn").onclick = () => { ensureAudio(); mode = "practice"; resetGame(); show("game"); updateHud(); flipToCard(generateCard()); };
+    document.getElementById("botBtn").onclick = () => { ensureAudio(); mode = "bot"; resetGame(); show("game"); updateHud(); flipToCard(generateCard(), scheduleBot); };
     document.getElementById("soundBtn").onclick = e => { soundOn = !soundOn; e.target.textContent = soundOn ? "🔊" : "🔇"; if (soundOn) { ensureAudio(); playFlipSound(); } };
     const goHome = () => { clearTimeout(botTimer); clearTimeout(flipTimer); cleanupPeer(); mode = null; show("lobby"); };
     homeBtn.onclick = goHome; document.getElementById("endHomeBtn").onclick = goHome;
-    document.getElementById("againBtn").onclick = () => { if (mode === "practice") document.getElementById("practiceBtn").click(); else if (mode === "bot") document.getElementById("botBtn").click(); else if (mode === "online" && isHost && conn?.open) { resetGame(); hostSendRound(); } };
+    document.getElementById("againBtn").onclick = () => {
+      if (mode === "practice") document.getElementById("practiceBtn").click();
+      else if (mode === "bot") document.getElementById("botBtn").click();
+      else if (mode === "online" && isHost && players.length >= 2) { resetGame(); hostSendRound(); }
+    };
     window.addEventListener("keydown", e => { if (game.classList.contains("hidden")) return; const p = PIECES.find(x => x.key === e.key); if (p) guess(p.id); });
   </script>
 </body>
